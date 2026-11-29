@@ -1711,12 +1711,167 @@ function accumulation(p, d, count = 16) {
     return { mounted: true };
   }
 
+  function interpolacjaModule(chapter) {
+    function makeSteps(nodes, values, method) {
+      const steps = [];
+      let sum = () => 0;
+      for (const [i, node] of nodes.entries()) {
+        const previous = sum;
+        const roots = method === "lagrange"
+          ? nodes.filter((_, j) => j !== i) : nodes.slice(0, i);
+        const product = x => roots.reduce((p, root) => p * (x - root), 1);
+        const increment = method === "lagrange" ? values[i] : values[i] - previous(node);
+        const coefficient = increment / product(node);
+        const term = x => coefficient * product(x);
+        sum = x => previous(x) + term(x);
+        steps.push({ previous, term, sum });
+      }
+      return steps;
+    }
+
+    const model = { makeSteps };
+    if (!chapter) return model;
+    const doc = scopedDocument(chapter, "interpolacja-");
+    const table = doc.getElementById("dane");
+    const [nodes, values] = Array.from(table.tBodies[0].rows, row =>
+      Array.from(row.cells).slice(1).map(cell => Number(cell.textContent)));
+    const firstX = Math.min(...nodes);
+    const lastX = Math.max(...nodes);
+    const samples = Array.from({ length: 193 }, (_, j) => firstX + (lastX - firstX) * j / 192);
+
+    function makePlot(svg) {
+      const isSum = svg.dataset.wykres === "suma";
+      // Stała skala sumy pozwala porównać obie konstrukcje. Skala składnika jest symetryczna.
+      let minY = -20, maxY = isSum ? 25 : 20;
+      const left = 34, right = 290, top = 16, bottom = 156;
+      const px = x => left + (right - left) * (x - firstX) / (lastX - firstX);
+      const py = y => bottom - (bottom - top) * (y - minY) / (maxY - minY);
+      const ns = "http://www.w3.org/2000/svg";
+      svg.setAttribute("viewBox", "0 0 312 182");
+
+      function add(tag, attributes, label) {
+        const el = doc.createElementNS(ns, tag);
+        for (const [name, value] of Object.entries(attributes)) el.setAttribute(name, value);
+        if (label !== undefined) el.textContent = label;
+        svg.append(el);
+        return el;
+      }
+      for (let x = firstX; x <= lastX; x++) {
+        add("line", { x1: px(x), y1: top, x2: px(x), y2: bottom, class: x === 0 ? "os" : "siatka" });
+        add("text", { x: px(x), y: bottom + 17, "text-anchor": "middle" }, x);
+      }
+      const yLabels = [];
+      for (let y = minY; y <= maxY; y += 10) {
+        add("line", { x1: left - 4, y1: py(y), x2: right + 4, y2: py(y), class: y === 0 ? "os" : "siatka" });
+        yLabels.push(add("text", { x: left - 8, y: py(y) + 4, "text-anchor": "end" }, y));
+      }
+      add("text", { x: right + 11, y: bottom + 17, class: "zmienna" }, "x");
+      add("text", { x: px(0) + 5, y: 12, class: "zmienna" }, "y");
+
+      const previousLine = isSum ? add("path", { class: "poprzednia" }) : null;
+      const line = add("path", { class: isSum ? "suma" : "skladnik" });
+      if (isSum) {
+        nodes.forEach((x, i) => add("circle", { cx: px(x), cy: py(values[i]), r: 3.8, class: "dana" }));
+      }
+      const marker = add("circle", { r: 5, class: isSum ? "wybrana-dana" : "wartosc-skladnika" });
+
+      function pathOf(polynomial) {
+        const points = samples.map(x => px(x).toFixed(2) + " " + py(polynomial(x)).toFixed(2));
+        return "M" + points.join(" L");
+      }
+      return function draw(step, i, animate) {
+        const polynomial = isSum ? step.sum : step.term;
+        if (!isSum) {
+          const halfPeak = Math.max(...samples.map(x => Math.abs(polynomial(x)))) / 2 || 1;
+          const unit = 10 ** Math.floor(Math.log10(halfPeak));
+          const tick = unit * [1, 2, 5, 10].find(n => n * unit >= halfPeak);
+          maxY = 2 * tick;
+          minY = -maxY;
+          yLabels.forEach((label, j) => { label.textContent = (j - 2) * tick; });
+        }
+        const path = pathOf(polynomial);
+        line.replaceChildren();
+        line.setAttribute("d", path);
+        marker.setAttribute("cx", px(nodes[i]));
+        marker.setAttribute("cy", py(polynomial(nodes[i])));
+        if (isSum) {
+          const before = pathOf(step.previous);
+          previousLine.setAttribute("d", before);
+          if (animate && !global.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            const motion = doc.createElementNS(ns, "animate");
+            motion.setAttribute("attributeName", "d");
+            motion.setAttribute("from", before);
+            motion.setAttribute("to", path);
+            motion.setAttribute("dur", "0.8s");
+            motion.setAttribute("begin", "indefinite");
+            line.append(motion);
+            motion.beginElement();
+          }
+        }
+      };
+    }
+
+    for (const figure of chapter.querySelectorAll(".interpolacja-animacja")) {
+      const steps = makeSteps(nodes, values, figure.dataset.metoda);
+      const captions = figure.querySelectorAll(".interpolacja-etapy > li");
+      const plots = Array.from(figure.querySelectorAll("[data-wykres]"), makePlot);
+      const back = figure.querySelector('[data-ruch="wstecz"]');
+      const next = figure.querySelector('[data-ruch="dalej"]');
+      const play = figure.querySelector('[data-ruch="odtwarzaj"]');
+      const output = figure.querySelector("output");
+      const last = steps.length - 1;
+      let i = 0;
+      let timer = null;
+
+      function render(animate = false) {
+        for (const draw of plots) draw(steps[i], i, animate);
+        captions.forEach((caption, k) => { caption.hidden = i !== k; });
+        back.disabled = i === 0;
+        next.disabled = i === last;
+        output.textContent = "Składnik " + (i + 1) + " z " + steps.length +
+          " · (" + nodes[i] + ", " + values[i] + ")";
+        play.textContent = timer !== null ? "Pauza" : i === last ? "Odtwórz ponownie" : "Odtwórz";
+      }
+      function stop() {
+        global.clearInterval(timer);
+        timer = null;
+      }
+      function seek(k) {
+        stop();
+        i = k;
+        render();
+      }
+      back.addEventListener("click", () => seek(i - 1));
+      next.addEventListener("click", () => seek(i + 1));
+      play.addEventListener("click", () => {
+        if (timer !== null) {
+          seek(i);
+          return;
+        }
+        if (i === last) i = 0;
+        timer = global.setInterval(() => {
+          i++;
+          if (i === last) stop();
+          render(true);
+        }, 2500);
+        render(true);
+      });
+      doc.addEventListener("visibilitychange", () => {
+        if (doc.hidden && timer !== null) seek(i);
+      });
+      render();
+      figure.querySelector(".interpolacja-interakcja").hidden = false;
+    }
+    return model;
+  }
+
   function buildModules() {
     const factories = {
       cel: celModule,
       arytmetyka: arytmetykaModule,
       pierwiastki: pierwiastkiModule,
-      nieliniowe: nielinioweModule
+      nieliniowe: nielinioweModule,
+      interpolacja: interpolacjaModule
     };
     for (const [name, factory] of Object.entries(factories)) {
       const chapter = nativeDocument ? nativeDocument.querySelector(".chapter-" + name) : null;

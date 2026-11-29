@@ -1071,6 +1071,26 @@ i dodanym węzłem. Eksport, lokalne odsyłacze i nawigacja przeszły
 kontrolę. W przeglądarce sprawdzono wzory, rozwinięcia i wykres
 przy szerokościach 390 i 1180 pikseli.
 
+** Korekta W-29: od warunków interpolacji do trzech postaci wielomianu, 29 listopada 2026 r.
+
+Na polecenie autora w [[file:index.org::#interpolacja-wielomianowa][modelu interpolacji]] powiązano
+każdą parę danych z równaniem dla szukanego wielomianu. W bazie potęgowej
+podstawienie czterech argumentów pokazuje pochodzenie kolejnych wierszy macierzy
+i jej kolumny jedynek. Piąty punkt tego samego wielomianu, \((0,-5)\),
+pozwala odróżnić dopuszczalny stopień cztery od rzeczywistego stopnia trzy.
+
+Dwie animacje zestawiają wykres dodawanego składnika z wykresem sumy
+i rachunkiem dla tego samego kroku. U Lagrange’a już pierwszy składnik
+wykorzystuje wszystkie węzły. U Newtona każda nowa para wyznacza poprawkę
+zerującą się w dotychczasowych węzłach. Podstawienia do \(\ell_0\)
+i porównanie baz ze współczynnikami wyjaśniają zależność od danych.
+
+W Julii sprawdzono cztery bloki rozdziału, obie piąte pary i zgodność
+trzech postaci w 97 punktach. Test oprawy obejmuje teraz sumy częściowe
+obu metod. Osobno sprawdzono sterowanie i współrzędne ośmiu klatek
+oraz obejrzano ich SVG. Eksport i kontrola lokalnych odsyłaczy przeszły
+pomyślnie. Polityka dostępu przeglądarki zablokowała podgląd miejscowego HTML.
+
 * Wzorce do zatwierdzenia
 
 W sekcji o bisekcji zatwierdzono trzy opisane wyżej dopracowania.

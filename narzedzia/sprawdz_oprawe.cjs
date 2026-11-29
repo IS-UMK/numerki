@@ -80,3 +80,28 @@ a.node('[data-in]').handlers.click();b.node('[data-in]').handlers.click();
 assert.equal(a.node('.nz-plot').innerHTML,b.node('.nz-plot').innerHTML.replaceAll('nieliniowe-',''));
 console.log('OK: trzy etapy Newtona 3D i powiększenie — obliczenia, SVG i wartości identyczne.');
 }
+
+{
+  const { makeSteps } = book.modules.interpolacja;
+  const nodes = [2, -1, -4, 1], values = [19, 1, 19, -1];
+  const lagrange = makeSteps(nodes, values, "lagrange");
+  const newton = makeSteps(nodes, values, "newton");
+  function close(actual, expected) {
+    assert(Math.abs(actual - expected) < 1e-10, actual + " ≠ " + expected);
+  }
+  for (const [k, x] of nodes.entries()) {
+    for (const [j, t] of nodes.entries()) {
+      close(lagrange[k].term(t), j === k ? values[k] : 0);
+      close(lagrange[k].sum(t), j <= k ? values[j] : 0);
+      if (j < k) close(newton[k].term(t), 0);
+      if (j <= k) close(newton[k].sum(t), values[j]);
+    }
+    close(newton[k].term(x), [19, -18, 36, -10][k]);
+  }
+  for (let t = -4; t <= 2; t += 0.125) {
+    const expected = t ** 3 + 5 * t ** 2 - 2 * t - 5;
+    close(lagrange[3].sum(t), expected);
+    close(newton[3].sum(t), expected);
+  }
+  console.log("OK: składniki Lagrange’a i Newtona w czterech węzłach oraz obie sumy w 49 punktach.");
+}

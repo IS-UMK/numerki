@@ -5734,14 +5734,14 @@ Metody numeryczne · Model matematyczny → metoda obliczeniowa → program
 * Reprezentacja funkcji
 :PROPERTIES:
 :CUSTOM_ID: reprezentacja-funkcji
-:CHAPTER_DESCRIPTION: Jeden wielomian interpolacyjny w trzech bazach. Od tabeli wartości do obliczenia wartości między węzłami.
+:CHAPTER_DESCRIPTION: Od tabeli do warunków interpolacji. Ten sam wielomian w bazie potęgowej, Lagrange’a i Newtona.
 :HTML_CONTAINER: section
 :HTML_CONTAINER_CLASS: book-chapter chapter-liniowe chapter-interpolacja
 :END:
 
 #+attr_html: :class lead
-Znamy wartości funkcji w czterech punktach. Jak na ich podstawie
-wyznaczyć wartość wielomianu między tymi punktami?
+Znamy kilka punktów wykresu funkcji. Aby wyznaczyć wartość między
+tymi punktami, musimy określić, jaką krzywą przez nie poprowadzimy.
 
 ** Interpolacja wielomianowa
 :PROPERTIES:
@@ -5749,30 +5749,63 @@ wyznaczyć wartość wielomianu między tymi punktami?
 :HTML_CONTAINER: section
 :END:
 
-W tabeli zapisano cztery pary \((x_i,y_i)\). Chcemy odczytać z niej,
-jaką wartość w \(x=0\) przyjmie wielomian stopnia co najwyżej trzy
-przechodzący przez wszystkie cztery punkty.
+*Problem.* W tabeli brakuje odczytu dla \(x=0\). Chcemy znaleźć wielomian
+stopnia co najwyżej trzy, którego wykres przechodzi przez wszystkie cztery
+podane punkty, a następnie obliczyć jego wartość w \(x=0\).
 
+#+attr_html: :id interpolacja-dane
 | \(i\)   |  0 |  1 |  2 |  3 |
 |---------+----+----+----+----|
 | \(x_i\) |  2 | -1 | -4 |  1 |
 | \(y_i\) | 19 |  1 | 19 | -1 |
 
-Liczby \(x_i\) nazywamy *węzłami interpolacji*. Dla \(n+1\) węzłów
-szukamy wielomianu \(w_n\) stopnia co najwyżej \(n\), który spełnia
-*warunki interpolacji* \(w_n(x_i)=y_i\) dla \(i=0,\ldots,n\).
-Ograniczenie stopnia ma znaczenie. Do rozwiązania można dodać dowolną
-wielokrotność \((x-x_0)\cdots(x-x_n)\) i nadal zachować wartości w tabeli.
+#+attr_html: :id interpolacja-model :data-tytul Rozróżnienie · dane i warunki
+#+begin_rozroznienie
+*Model matematyczny.* Dane są pary \((x_i,y_i)\). Argumenty \(x_i\)
+nazywamy *węzłami interpolacji*. Liczba \(y_i\) jest *wartością funkcji
+w węźle* \(x_i\). Na przykład pierwsza kolumna danych podaje węzeł \(2\)
+i wartość \(19\). Aby wykres przeszedł przez punkt \((2,19)\), szukany
+wielomian musi spełniać równanie \(w_3(2)=19\).
+
+Każda para daje jeden *warunek interpolacji*. Dla \(n+1\) parami różnych
+węzłów szukamy wielomianu \(w_n\) stopnia co najwyżej \(n\) takiego, że
+\begin{equation*}
+w_n(x_i)=y_i,\qquad i=0,\ldots,n.
+\end{equation*}
+#+end_rozroznienie
+
+Po co ograniczać stopień? Iloczyn \((x-x_0)\cdots(x-x_n)\) znika
+w każdym węźle. Dodając do rozwiązania dowolną stałą wielokrotność tego
+iloczynu, otrzymalibyśmy te same odczyty. Zobaczymy, dlaczego przy
+ograniczeniu stopnia rozwiązanie jest jednoznaczne i jak zapisać je
+w trzech różnych bazach.
 
 *** Wielomian interpolacyjny w postaci potęgowej
 :PROPERTIES:
 :CUSTOM_ID: interpolacja-postac-potegowa
 :END:
 
-*Jak przejść od danych do współczynników?* Zapiszmy
-\(w_3(x)=a_0+a_1x+a_2x^2+a_3x^3\). Pierwsza para daje równanie
-\(a_0+2a_1+4a_2+8a_3=19\). Każda następna dostarcza jeszcze jednego
-równania. Otrzymujemy znany z poprzednich rozdziałów problem liniowy
+*Jak przejść od tabeli do układu równań?* Wybieramy bazę potęgową
+\(1,x,x^2,x^3\) i zapisujemy \(w_3(x)=a_0+a_1x+a_2x^2+a_3x^3\).
+Szukamy czterech liczb \(a_0,a_1,a_2,a_3\). Bierzemy pierwszą parę
+z tabeli. W miejsce \(x\) podstawiamy \(2\), a wynik przyrównujemy do \(19\).
+\begin{equation*}
+w_3(2)=a_0+a_1\cdot 2+a_2\cdot 2^2+a_3\cdot 2^3=19.
+\end{equation*}
+W ten sam sposób podstawiamy pozostałe trzy argumenty. W kolejności
+kolumn tabeli dostajemy cztery równania
+\begin{equation*}
+\begin{aligned}
+w_3(2)  &= a_0+2a_1+4a_2+8a_3=19,\\
+w_3(-1) &= a_0-a_1+a_2-a_3=1,\\
+w_3(-4) &= a_0-4a_1+16a_2-64a_3=19,\\
+w_3(1)  &= a_0+a_1+a_2+a_3=-1.
+\end{aligned}
+\end{equation*}
+Z każdego równania przepisujemy liczby stojące przy \(a_0,a_1,a_2,a_3\)
+do jednego wiersza macierzy. Przy \(a_0\) zawsze stoi \(1\), bo pierwszy
+wielomian bazowy jest funkcją stałą \(x\mapsto 1\). Stąd pierwsza kolumna
+jedynek. Pozostałe kolumny zawierają wartości \(x,x^2,x^3\) w węzłach.
 \begin{equation*}
 \begin{pmatrix}
 1&2&4&8\\1&-1&1&-1\\1&-4&16&-64\\1&1&1&1
@@ -5780,10 +5813,16 @@ równania. Otrzymujemy znany z poprzednich rozdziałów problem liniowy
 \begin{pmatrix}a_0\\a_1\\a_2\\a_3\end{pmatrix}
 =\begin{pmatrix}19\\1\\19\\-1\end{pmatrix}.
 \end{equation*}
-Ogólnie szukamy \(w_n(x)=\sum_{k=0}^{n}a_k x^k\). Wiersz macierzy ma postać \((1,x_i,\ldots,x_i^n)\).
-Tak zbudowaną macierz \(V\) nazywamy *macierzą Vandermonde’a*.
-Przy powtórzeniu węzła dwa wiersze byłyby jednakowe. Co zapewnia
-rozwiązywalność układu \(Va=y\), gdy węzły są parami różne?
+Ogólnie dla \(w_n(x)=\sum_{k=0}^{n}a_k x^k\) węzeł \(x_i\) daje wiersz
+\((1,x_i,\ldots,x_i^n)\). Tak powstaje *macierz Vandermonde’a* \(V\).
+
+Gdybyśmy chcieli wyznaczyć współczynniki za pomocą
+[[#gauss-problem][eliminacji Gaussa]], mielibyśmy już znane zadanie \(Va=y\).
+Macierz \(V\) i wektor odczytów \(y\) są dane. Szukamy wektora \(a\).
+Kiedy ten układ wyznacza go jednoznacznie? Gdybyśmy powtórzyli węzeł,
+powtórzylibyśmy cały wiersz macierzy i \(V\) byłaby osobliwa.
+Dla parami różnych węzłów odwracalność \(V\) wynika z liczby
+pierwiastków, jakie może mieć niezerowy wielomian.
 
 #+attr_html: :data-tytul Twierdzenie · istnienie i jednoznaczność
 #+begin_twierdzenie
@@ -5804,15 +5843,30 @@ otrzymujemy dokładnie jeden wektor współczynników.
 Adaptacja dowodu 1 w [[https://www.math.utah.edu/~tan/Numerics/Math%206620%20-%20Analysis%20of%20Numerical%20Methods%20II.pdf#page=22][C. H. Tan, /Analysis of Numerical Methods II/, §2.1, tw. 2.1.1]].
 #+end_details
 
-*Co przewidujemy dla tabeli?* Węzły \(2,-1,-4,1\) są parami różne.
-Możemy więc zidentyfikować rozwiązanie, sprawdzając jeden wielomian.
-Dane otrzymano z \(f(x)=x^3+5x^2-2x-5\). Podstawienie kolejnych węzłów
-daje \(19,1,19,-1\). Ponieważ \(f\) ma stopień trzy, twierdzenie daje
-\(w_3=f\). Przewidujemy zatem \(a=(-5,-2,5,1)^T\) i \(w_3(0)=-5\).
+#+name: interpolacja-przewidywanie
+#+attr_html: :id interpolacja-przewidywanie :data-tytul Wnioskowanie · liczba punktów a stopień
+#+begin_wnioskowanie
+*Co przewidujemy dla tabeli?* Dane otrzymano z wielomianu
+\(f(x)=x^3+5x^2-2x-5\).
+
+*Cztery punkty.* Węzły \(2,-1,-4,1\) są parami różne. Wielomian \(f\)
+ma stopień trzy i przyjmuje w nich kolejno wartości \(19,1,19,-1\).
+Z jednoznaczności wynika \(w_3=f\). Przewidujemy więc
+\(a=(-5,-2,5,1)^T\) oraz \(w_3(0)=-5\).
+
+*Pięć punktów tego samego wielomianu.* Dopiszmy odczyt \((0,f(0))=(0,-5)\).
+Mamy teraz pięć różnych węzłów. Z twierdzenia wynika, że istnieje dokładnie
+jeden interpolant stopnia *co najwyżej cztery*. Wielomian \(f\) spełnia także piąty warunek,
+więc \(w_4=f\). Jego stopień wciąż wynosi trzy, a współczynnik przy \(x^4\)
+jest równy zeru.
+#+end_wnioskowanie
 
 *Sprawdzenie w Julii.* Wprowadźmy tylko dane z tabeli. Operator =\=
 rozwiązuje układ, a =evalpoly= oblicza wartość z otrzymanych
-współczynników schematem Hornera, \(a_0+x(a_1+x(a_2+xa_3))\).
+współczynników schematem Hornera. Nawiasy w zapisie
+\(a_0+x(a_1+x(a_2+xa_3))\) wskazują kolejność działań od środka na zewnątrz.
+Wyprowadzenie i przykład liczbowy podaje
+[[https://zpe.gov.pl/a/przeczytaj/D1HY1UbRJ][Zintegrowana Platforma Edukacyjna w materiale /Schemat Hornera/]].
 W kolejnych fragmentach korzystamy z tych samych wektorów. Dla tego
 małego przykładu wybieramy liczby wymierne, by wykonać rachunek dokładnie.
 
@@ -5827,6 +5881,10 @@ a = V \ y
 @assert a == [-5, -2, 5, 1]
 @assert V * a == y
 @assert evalpoly(0, a) == -5
+
+x5 = vcat(x, 0)
+V5 = [t^k for t in x5, k in 0:4]
+@assert V5 \ vcat(y, -5) == [-5, -2, 5, 1, 0]
 #+end_src
 
 W punkcie \(0\) pozostaje wyłącznie wyraz wolny \(a_0\). Dlatego
@@ -5840,6 +5898,10 @@ o stopniu \(f\).
 Zastąpmy ostatnią parę \((1,-1)\) parą \((2,-1)\). W tabeli był już
 odczyt \((2,19)\). Dwa identyczne wiersze macierzy wymagałyby teraz
 jednocześnie \(w(2)=19\) i \(w(2)=-1\). Ten układ jest sprzeczny.
+Gdybyśmy zamiast tego powtórzyli parę \((2,19)\), pozostałyby trzy
+różne warunki. Spełnia je nieskończenie wiele wielomianów stopnia co
+najwyżej trzy, bo do jednego rozwiązania możemy dodać dowolną stałą
+wielokrotność \((x-2)(x+1)(x+4)\).
 #+end_details
 
 *** Wielomian interpolacyjny Lagrange’a
@@ -5847,22 +5909,82 @@ jednocześnie \(w(2)=19\) i \(w(2)=-1\). Ten układ jest sprzeczny.
 :CUSTOM_ID: interpolacja-lagrange
 :END:
 
-*Czy wartości z tabeli mogą być od razu współczynnikami?* Szukamy
-wielomianu \(\ell_0\), który wybiera pierwszy odczyt. Ma przyjmować
-\(0\) w węzłach \(-1,-4,1\), więc bierzemy iloczyn
-\((x+1)(x+4)(x-1)\). W węźle \(2\) ten iloczyn wynosi \(18\).
-Po podzieleniu przez \(18\) otrzymujemy \(\ell_0(2)=1\).
+*Czy wartości z tabeli mogą być od razu współczynnikami?* Przypiszmy
+każdemu odczytowi jeden składnik sumy. Gdybyśmy zmienili tylko \(y_0\),
+trzy pozostałe odczyty nadal musiałyby się zgadzać. Chcemy więc, aby
+pierwszy składnik wnosił do sumy \(19\) w węźle \(2\) i zero w każdym
+z pozostałych węzłów. Zobacz, przez które punkty przechodzi wykres po
+dodaniu kolejnego składnika. Sumę pierwszych \(i+1\) składników oznaczamy
+przez \(S_i\).
 
-Zastosujmy ten sam pomysł do dowolnego węzła \(x_i\). Dla \(j\ne i\)
-mamy \(x_i-x_j\ne0\), więc możemy zdefiniować
+#+HTML: <figure id="interpolacja-animacja-lagrange" class="visual interpolacja-animacja" data-metoda="lagrange" aria-label="Dodawanie składników Lagrange’a">
+#+begin_export html
+<noscript><p>Wykresy wymagają JavaScriptu. Poniżej podano wzory dla wszystkich czterech kroków.</p></noscript>
+<div class="interpolacja-interakcja" hidden>
+  <div class="interpolacja-wykresy">
+    <div><p>Dodawany składnik <small>· zmienna skala pionowa</small></p><svg data-wykres="skladnik" role="img" aria-label="Składnik Lagrange’a dla wybranego odczytu"></svg></div>
+    <div><p>Suma składników <small>· stała skala pionowa</small></p><svg data-wykres="suma" role="img" aria-label="Poprzednia i nowa suma na tle czterech punktów tabeli"></svg></div>
+  </div>
+  <div class="legend"><span><i class="dashed"></i>Poprzednia suma</span><span class="green"><i></i>Nowa suma</span><span><i class="interpolacja-punkt"></i>Punkt z tabeli</span></div>
+  <div class="controls" role="group" aria-label="Kroki konstrukcji Lagrange’a">
+    <button type="button" data-ruch="wstecz">Wstecz</button>
+    <button type="button" data-ruch="dalej">Dalej</button>
+    <button type="button" data-ruch="odtwarzaj">Odtwórz</button>
+    <output aria-live="polite"></output>
+  </div>
+</div>
+#+end_export
+#+HTML: <figcaption>
+#+attr_html: :class interpolacja-etapy
+1. \(S_0=19\ell_0\). Dodajemy \(\frac{19}{18}(x+1)(x+4)(x-1)\). W węźle \(2\) suma wynosi \(19\), a w pozostałych trzech wynosi \(0\).
+2. \(S_1=S_0+\ell_1\). Dodajemy \(\frac{1}{18}(x-2)(x+4)(x-1)\). W węźle \(-1\) suma wzrasta z \(0\) do \(1\). W węźle \(2\) nadal mamy \(19\).
+3. \(S_2=S_1+19\ell_2\). Dodajemy \(-\frac{19}{90}(x-2)(x+1)(x-1)\). W węźle \(-4\) suma wzrasta z \(0\) do \(19\).
+4. \(S_3=S_2-\ell_3=w_3\). Dodajemy \(\frac{1}{10}(x-2)(x+1)(x+4)\). W węźle \(1\) suma maleje z \(0\) do \(-1\). Wykres przechodzi przez wszystkie cztery punkty.
+#+HTML: </figcaption></figure>
+
+*Skąd biorą się zera i jedynka?* Chcemy napisać
+\(w_3(x)=19\ell_0(x)+\ell_1(x)+19\ell_2(x)-\ell_3(x)\).
+Liczba \(19\) jest już współczynnikiem pierwszego składnika. Aby składnik
+\(19\ell_0\) wniósł w węźle \(2\) dokładnie \(19\), potrzebujemy
+\(\ell_0(2)=1\). Aby wniósł zero w pozostałych węzłach, bierzemy po jednym
+czynniku dla każdego z nich. Iloczyn \((x+1)(x+4)(x-1)\) ma wymagane
+zera. Dzielimy go przez jego wartość w węźle \(2\).
+\begin{equation*}
+\ell_0(x)=\frac{(x+1)(x+4)(x-1)}{(2+1)(2+4)(2-1)}
+         =\frac{(x+1)(x+4)(x-1)}{18}.
+\end{equation*}
+Podstawmy wszystkie cztery węzły w kolejności z tabeli.
+\begin{equation*}
+\begin{aligned}
+\ell_0(2)  &= \frac{3\cdot 6\cdot 1}{18}=1,\\
+\ell_0(-1) &= \frac{0\cdot 3\cdot(-2)}{18}=0,\\
+\ell_0(-4) &= \frac{(-3)\cdot 0\cdot(-5)}{18}=0,\\
+\ell_0(1)  &= \frac{2\cdot 5\cdot 0}{18}=0.
+\end{aligned}
+\end{equation*}
+
+Ten sam rachunek dla dowolnego węzła \(x_i\) daje *wielomian bazowy
+Lagrange’a* oraz jego wartości w węzłach
 \begin{equation*}
 \ell_i(x)=\prod_{\substack{0\leq j\leq n\\ j\ne i}}
-              \frac{x-x_j}{x_i-x_j}.
+              \frac{x-x_j}{x_i-x_j},\qquad
+\ell_i(x_k)=
+\begin{cases}1 & k=i,\\ 0 & k\ne i.\end{cases}
 \end{equation*}
-W punkcie \(x_i\) każdy czynnik jest równy jeden. W innym węźle
-\(x_k\) czynnik z \(j=k\) znika. Macierz wartości \(\ell_i(x_k)\)
-jest więc jednostkowa. Równe odczyty \(y_0=y_2=19\) nie przeszkadzają
-w konstrukcji, bo w mianownikach występują różnice węzłów.
+Gdy \(k=i\), w każdym ułamku licznik jest równy mianownikowi.
+Gdy \(k\ne i\), w iloczynie występuje czynnik
+\((x_k-x_k)/(x_i-x_k)=0\). Macierz wartości \((\ell_i(x_k))\)
+z wierszem dla każdego \(x_k\) jest więc jednostkowa. Na przykład
+\(w_3(-1)=19\cdot0+1\cdot1+19\cdot0-1\cdot0=1\).
+
+#+attr_html: :data-tytul Rozróżnienie · baza i współczynniki Lagrange’a
+#+begin_rozroznienie
+*Wielomian bazowy* \(\ell_i\) wyznaczają wszystkie węzły
+\(x_0,\ldots,x_n\). Możemy go zbudować, zanim poznamy choćby jeden
+odczyt. *Współczynnikiem* przy \(\ell_i\) jest odczyt \(y_i\).
+Dlatego ta sama liczba \(19\) może mnożyć dwa różne wielomiany bazowe
+\(\ell_0\) i \(\ell_2\).
+#+end_rozroznienie
 
 #+attr_html: :data-tytul Twierdzenie · wzór Lagrange’a
 #+begin_twierdzenie
@@ -5930,20 +6052,60 @@ jako drugi argument funkcji =lagrange=.
 :CUSTOM_ID: interpolacja-newton
 :END:
 
-*Jak dodać nowy węzeł i zachować wcześniejsze obliczenia?* Zacznijmy
-od \(w_0(x)=19\). Aby przejść także przez \((-1,1)\), dodajmy składnik
-\(c_1(x-2)\). W pierwszym węźle składnik znika, a w drugim ma zmienić
-\(19\) na \(1\). Stąd \(c_1=(1-19)/(-1-2)=6\). Kolejne poprawki
-muszą znikać we wszystkich dotychczasowych węzłach. Wybierzmy zatem \(B_0(x)=1\),
-a dla \(k\geq1\) zbudujmy bazę i poprawkę według reguły
+*Jak dołączyć kolejny punkt do już wyznaczonego wykresu?* Wyobraźmy sobie,
+że odczyty z tabeli poznajemy po jednym. Dla pierwszego wystarczy pozioma
+prosta \(y=19\). Po drugim potrzebujemy prostej przez \((2,19)\) i \((-1,1)\).
+Przed trzecim krokiem spróbuj przewidzieć, gdzie wykres dodawanego
+składnika musi przeciąć oś \(x\), aby suma nadal przechodziła przez oba
+punkty. Na ilustracji \(w_k\) spełnia warunki dla pierwszych \(k+1\) par.
+
+#+HTML: <figure id="interpolacja-animacja-newton" class="visual interpolacja-animacja" data-metoda="newton" aria-label="Dodawanie składników Newtona">
+#+begin_export html
+<noscript><p>Wykresy wymagają JavaScriptu. Poniżej podano wzory dla wszystkich czterech kroków.</p></noscript>
+<div class="interpolacja-interakcja" hidden>
+  <div class="interpolacja-wykresy">
+    <div><p>Dodawany składnik <small>· zmienna skala pionowa</small></p><svg data-wykres="skladnik" role="img" aria-label="Poprawka Newtona dla kolejnego punktu"></svg></div>
+    <div><p>Suma składników <small>· stała skala pionowa</small></p><svg data-wykres="suma" role="img" aria-label="Poprzedni i nowy wielomian na tle czterech punktów tabeli"></svg></div>
+  </div>
+  <div class="legend"><span><i class="dashed"></i>Poprzednia suma</span><span class="green"><i></i>Nowa suma</span><span><i class="interpolacja-punkt"></i>Punkt z tabeli</span></div>
+  <div class="controls" role="group" aria-label="Kroki konstrukcji Newtona">
+    <button type="button" data-ruch="wstecz">Wstecz</button>
+    <button type="button" data-ruch="dalej">Dalej</button>
+    <button type="button" data-ruch="odtwarzaj">Odtwórz</button>
+    <output aria-live="polite"></output>
+  </div>
+</div>
+#+end_export
+#+HTML: <figcaption>
+#+attr_html: :class interpolacja-etapy
+1. \(w_0(x)=19\). Pierwszy odczyt wyznacza prostą poziomą. Przechodzi ona także przez \((-4,19)\), bo w tym węźle odczyt ma tę samą wartość.
+2. \(w_1(x)=w_0(x)+6(x-2)\). W węźle \(-1\) dodajemy \(-18\) do \(19\) i otrzymujemy \(1\). W węźle \(2\) poprawka wynosi zero.
+3. \(w_2(x)=w_1(x)+2(x-2)(x+1)\). W węźle \(-4\) dodajemy \(36\) do \(-17\) i otrzymujemy \(19\). Oba wcześniejsze punkty pozostają na wykresie.
+4. \(w_3(x)=w_2(x)+(x-2)(x+1)(x+4)\). W węźle \(1\) dodajemy \(-10\) do \(9\) i otrzymujemy \(-1\). Poprawka znika w trzech wcześniejszych węzłach.
+#+HTML: </figcaption></figure>
+
+*Jak wyznaczyć poprawkę?* Do stałej \(w_0(x)=19\) dodajemy
+\(c_1(x-2)\). Czynnik \(x-2\) zapewnia, że \(w_1(2)=19\) dla każdego
+\(c_1\). Wartość \(c_1\) wyznaczamy z drugiego odczytu.
+\begin{equation*}
+w_1(-1)=19+c_1(-1-2)=1,\qquad c_1=\frac{1-19}{-1-2}=6.
+\end{equation*}
+Przy dołączaniu węzła \(x_k\) potrzebujemy po jednym czynniku dla
+każdego z wcześniejszych węzłów. Przyjmujemy \(B_0(x)=1\), \(c_0=y_0\),
+a dla \(k\geq1\) zapisujemy
 \begin{equation*}
 \begin{aligned}
 B_k(x)&=\prod_{j=0}^{k-1}(x-x_j),\\
 w_k(x)&=w_{k-1}(x)+c_k B_k(x).
 \end{aligned}
 \end{equation*}
-W nowym węźle potrzebujemy \(w_k(x_k)=y_k\), więc
-\(c_k=(y_k-w_{k-1}(x_k))/B_k(x_k)\).
+W nowym węźle poprzedni wielomian przewiduje wartość \(w_{k-1}(x_k)\),
+a odczyt z tabeli wynosi \(y_k=f(x_k)\). Dodawany składnik ma uzupełnić
+dokładnie tę różnicę. Z warunku \(w_k(x_k)=y_k\) otrzymujemy
+\begin{equation*}
+c_k B_k(x_k)=y_k-w_{k-1}(x_k),\qquad
+c_k=\frac{y_k-w_{k-1}(x_k)}{B_k(x_k)}.
+\end{equation*}
 Przy parami różnych węzłach mianownik jest niezerowy.
 Dla \(i<k\) mamy \(B_k(x_i)=0\). Dlatego macierz o elementach
 \(B_k(x_i)\), z wierszami numerowanymi przez \(i\), jest dolnotrójkątna.
@@ -6053,9 +6215,25 @@ c = wspolczynniki_newtona(x, y)
 \(w_2(x)=19+6(x-2)+2(x-2)(x+1)\), więc \(w_2(1)=9\).
 W węźle \(1\) nowy składnik \((x-2)(x+1)(x+4)\) daje \(-10\),
 a w trzech poprzednich daje zero. W ten sposób \(9\) zmienia się
-na \(-1\) i wszystkie cztery warunki są spełnione. Trzy bazy prowadzą
-do różnych współczynników, ale jednoznaczność wymusza ten sam wielomian
-i tę samą wartość w każdym punkcie w arytmetyce dokładnej.
+na \(-1\) i wszystkie cztery warunki są spełnione.
+
+#+attr_html: :id interpolacja-porownanie :data-tytul Rozróżnienie · dwa sposoby budowania sumy
+#+begin_rozroznienie
+*Od których danych zależy kolejny składnik?*
+
+| Postać | Co wyznacza wielomian bazowy? | Co wyznacza jego współczynnik? |
+|--------+-------------------------------+--------------------------------|
+| Lagrange’a | Dla \(\ell_k\) potrzebne są wszystkie węzły \(x_0,\ldots,x_n\). | Współczynnikiem jest jedna wartość \(y_k\). |
+| Newtona | \(B_0=1\). W \(B_k\) dla \(k\geq1\) występują tylko wcześniejsze węzły \(x_0,\ldots,x_{k-1}\). | \(c_0=y_0\). Do obliczenia \(c_k\) służą pary \((x_0,y_0),\ldots,(x_k,y_k)\). |
+
+W animacji Lagrange’a wszystkie cztery węzły ustaliliśmy od początku.
+Już \(S_0=19\ell_0\) jest tu wielomianem trzeciego stopnia. Dołączenie
+kolejnego węzła do tabeli zmieniłoby każdy z dotychczasowych wielomianów
+\(\ell_i\). W animacji Newtona \(w_k\) ma stopień co najwyżej \(k\)
+i zależy tylko od dotychczasowych par. Nowa para wyznacza jedną poprawkę
+do \(w_k\). Gdy uwzględnimy wszystkie cztery pary, obie konstrukcje dają
+ten sam \(w_3\) na mocy jednoznaczności interpolacji.
+#+end_rozroznienie
 
 #+begin_details
 #+HTML: <summary>Jak zmienia się wykres po dodaniu czwartego węzła?</summary>
@@ -6113,9 +6291,10 @@ W trzech dotychczasowych węzłach poprawka jest równa zeru.
 #+HTML: </figcaption></figure>
 #+end_details
 
-*Nowe dane. Wróć do założeń.* Inna funkcja daje te same cztery odczyty,
-a dodatkowo znamy jej wartość \(3\) w punkcie \(0\). Do tabeli
-dołączmy więc parę \((0,3)\). Sprawdź, czy węzły pozostają parami różne.
+*Nowe dane. Wróć do założeń.* W [[interpolacja-przewidywanie][przykładzie z pięcioma punktami]]
+piąty odczyt wynosił \(f(0)=-5\). Teraz inna funkcja daje te same
+cztery początkowe odczyty, a w punkcie \(0\) przyjmuje wartość \(3\).
+Do pierwotnej tabeli dołączmy parę \((0,3)\). Sprawdź, czy węzły pozostają parami różne.
 Jakiego stopnia potrzeba teraz? Przed uruchomieniem programu oblicz
 \(c_4\) i przewidź, które współczynniki Newtona zachowają swoje wartości.
 
@@ -6141,8 +6320,8 @@ c5 = wspolczynniki_newtona(x5, y5)
 #+begin_details
 #+HTML: <summary>Źródło wspólnego przykładu</summary>
 Dane, kolejność węzłów i funkcja kontrolna pochodzą z
-[[https://is.umk.pl/~pierzcham/numerical/][M. Pierzchalski, /Analiza numeryczna/, §5.1]]. Przykład wykorzystaliśmy
-we wszystkich trzech bazach. Dane z piątym odczytem służą osobnemu ćwiczeniu.
+[[https://is.umk.pl/~pierzcham/numerical/#org6403e01][M. Pierzchalski, /Analiza numeryczna/, §5.1]]. Przykład wykorzystaliśmy
+we wszystkich trzech bazach.
 #+end_details
 
 #+attr_html: :id interpolacja-stopka

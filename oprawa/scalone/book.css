@@ -1223,6 +1223,47 @@ html[data-mode="research"] .chapter-arytmetyka .marked { background:var(--mark-b
 .chapter-liniowe .geometry-note .geometry-title { font:600 15px/1.5 system-ui,sans-serif; margin:0 0 12px; }
 .chapter-liniowe noscript p { font-size:14px; border-left:2px solid var(--amber); padding-left:16px; }
 
+.chapter-interpolacja .rozroznienie strong { color: var(--green); }
+.chapter-interpolacja .interpolacja-wykresy {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px;
+}
+.chapter-interpolacja .interpolacja-wykresy p {
+  margin: 0 0 5px; font: 600 14px/1.5 system-ui, sans-serif;
+}
+.chapter-interpolacja .interpolacja-wykresy small { color: var(--muted); font-weight: 400; }
+.chapter-interpolacja .interpolacja-wykresy svg { display: block; width: 100%; height: auto; }
+.chapter-interpolacja .interpolacja-wykresy text { font: 13px system-ui, sans-serif; fill: var(--ink); }
+.chapter-interpolacja .interpolacja-wykresy .zmienna { font-style: italic; }
+.chapter-interpolacja .interpolacja-wykresy .siatka { stroke: var(--line); stroke-width: 0.8; }
+.chapter-interpolacja .interpolacja-wykresy .os { stroke: #8d9990; }
+.chapter-interpolacja .interpolacja-wykresy path { fill: none; stroke-width: 2.6; stroke-linejoin: round; }
+.chapter-interpolacja .interpolacja-wykresy .poprzednia {
+  stroke: var(--muted); stroke-width: 1.9; stroke-dasharray: 6 4;
+}
+.chapter-interpolacja .interpolacja-wykresy .skladnik { stroke: var(--amber); }
+.chapter-interpolacja .interpolacja-wykresy .suma { stroke: var(--green); }
+.chapter-interpolacja .interpolacja-wykresy circle { stroke-width: 1.8; }
+.chapter-interpolacja .interpolacja-wykresy .dana { fill: var(--paper); stroke: var(--ink); }
+.chapter-interpolacja .interpolacja-wykresy .wybrana-dana { fill: var(--green); stroke: var(--paper); }
+.chapter-interpolacja .interpolacja-wykresy .wartosc-skladnika { fill: var(--amber); stroke: var(--paper); }
+.chapter-interpolacja .legend .interpolacja-punkt {
+  width: 9px; height: 9px; border: 1.6px solid var(--ink); border-radius: 50%;
+}
+.chapter-interpolacja .interpolacja-animacja .controls { margin: 14px 0 0; }
+.chapter-interpolacja .interpolacja-animacja output { font-variant-numeric: tabular-nums; }
+.chapter-interpolacja .interpolacja-animacja figcaption { color: var(--ink); font-size: 14px; }
+.chapter-interpolacja .interpolacja-animacja ol { margin: 0; }
+.chapter-interpolacja .interpolacja-animacja:has(.interpolacja-interakcja:not([hidden])) ol {
+  padding: 0; list-style: none;
+}
+.chapter-interpolacja .interpolacja-animacja li { padding: 0; }
+@media (max-width: 640px) {
+  .chapter-interpolacja .interpolacja-wykresy { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+}
+@media print {
+  .chapter-interpolacja .interpolacja-etapy > li[hidden] { display: list-item !important; }
+}
+
 /* oprawa/02-poglebienie-wyklad.css → .chapter-dodatek */
 
 .chapter-dodatek { --paper:#faf9f5;--ink:#25322e;--muted:#65716b;--line:#d8ded5;--green:#196551;--blue:#305a82;--amber:#935d21;--mono:ui-monospace,SFMono-Regular,Consolas,monospace }
