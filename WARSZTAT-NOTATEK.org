@@ -1091,6 +1091,36 @@ obu metod. Osobno sprawdzono sterowanie i współrzędne ośmiu klatek
 oraz obejrzano ich SVG. Eksport i kontrola lokalnych odsyłaczy przeszły
 pomyślnie. Polityka dostępu przeglądarki zablokowała podgląd miejscowego HTML.
 
+** Korekta W-30: macierze trzech baz interpolacji, 29 listopada 2026 r.
+
+Na prośbę autora w [[file:index.org::#interpolacja-wielomianowa][rozdziale o interpolacji]]
+zapisano jawnie układy Lagrange’a i Newtona. Ten sam węzeł \(-4\)
+posłużył do wyprowadzenia trzeciego wiersza obu macierzy, a dotychczasowa
+tabela porównuje teraz wszystkie trzy bazy. W Julii sprawdzono wszystkie
+elementy trzech macierzy odczytanych z wynikowego MathML i potwierdzono,
+że po pomnożeniu przez odpowiednie wektory współczynników dają te same
+cztery odczyty. Eksport i kontrola odsyłaczy przeszły pomyślnie.
+
+** Korekta W-31: kolejne kroki Newtona i uzasadnienie obu konstrukcji, 29 listopada 2026 r.
+
+Na prośbę autora [[file:index.org::#interpolacja-newton][interpolację Newtona]] rozpoczęto
+od rozwiniętych postaci \(w_0,w_1,w_2,w_3,\ldots,w_n\) w kolejności
+przyjętej w §5.1.3 pierwotnych notatek. Po wyznaczeniu \(c_0=y_0\) każdy
+kolejny współczynnik otrzymano z nowej pary danych i wartości poprzedniego
+wielomianu w tym węźle. Symbol \(B_k\) wprowadzono po rachunku jako skrót
+dla poznanego już iloczynu.
+
+Na prośbę autora we wzorze Lagrange’a sprawdzono wartość sumy w dowolnym
+węźle, a we wzorze Newtona uzasadniono postać poprawki jej miejscami
+zerowymi i ograniczeniem stopnia. W obu przypadkach jednoznaczność
+uzasadnia równość wielomianów dla każdego argumentu. Osobno wskazano,
+kiedy wolno stąd wnosić o wartościach funkcji, z której pochodzą dane.
+
+W Julii sprawdzono cztery kroki Newtona i zgodność trzech postaci
+w 97 punktach. W wynikowym MathML sprawdzono kolejność wzorów oraz
+sześć ilorazów różnicowych z tabeli. Eksport, odsyłacze i testy oprawy
+przeszły pomyślnie. Przeglądarka zablokowała podgląd pliku lokalnego.
+
 * Wzorce do zatwierdzenia
 
 W sekcji o bisekcji zatwierdzono trzy opisane wyżej dopracowania.

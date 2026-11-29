@@ -5824,7 +5824,8 @@ powtórzylibyśmy cały wiersz macierzy i \(V\) byłaby osobliwa.
 Dla parami różnych węzłów odwracalność \(V\) wynika z liczby
 pierwiastków, jakie może mieć niezerowy wielomian.
 
-#+attr_html: :data-tytul Twierdzenie · istnienie i jednoznaczność
+#+name: interpolacja-jednoznacznosc
+#+attr_html: :id interpolacja-jednoznacznosc :data-tytul Twierdzenie · istnienie i jednoznaczność
 #+begin_twierdzenie
 *Twierdzenie.* Dla \(n+1\) parami różnych węzłów rzeczywistych
 i dowolnych wartości rzeczywistych \(y_0,\ldots,y_n\) istnieje
@@ -5832,12 +5833,21 @@ dokładnie jeden wielomian stopnia co najwyżej \(n\) spełniający
 wszystkie warunki interpolacji.
 #+end_twierdzenie
 
+*Dlaczego wystarczy sprawdzić wartości w węzłach?* Jeżeli dwa wielomiany
+stopnia co najwyżej \(n\) zgadzają się w tych \(n+1\) węzłach, to ich
+różnica ma \(n+1\) różnych pierwiastków. Wielomian niezerowy stopnia
+co najwyżej \(n\) ma ich najwyżej \(n\). Różnica jest więc wielomianem
+zerowym, a oba wzory dają tę samą wartość dla każdego \(x\).
+
+O funkcji \(f\), z której pochodzą dane, tabela mówi jedynie, że
+\(f(x_i)=w_n(x_i)\) w węzłach. Jeśli także \(f\) jest wielomianem
+stopnia co najwyżej \(n\), ten sam argument daje \(f(x)=w_n(x)\) dla każdego \(x\).
+
 #+begin_details
 #+HTML: <summary>Dowód przez układ jednorodny</summary>
-Załóżmy, że \(Va=0\). Wielomian \(q(x)=a_0+a_1x+\cdots+a_nx^n\)
-zeruje się wtedy w \(n+1\) różnych punktach. Niezerowy wielomian stopnia
-co najwyżej \(n\) ma najwyżej \(n\) różnych pierwiastków. Stąd \(q\)
-jest zerowy i wszystkie \(a_k=0\). Kwadratowa macierz \(V\) ma zatem
+Jeśli \(Va=0\), to wielomian \(q(x)=a_0+a_1x+\cdots+a_nx^n\) ma w każdym
+węźle tę samą wartość co wielomian zerowy. Z powyższego argumentu wynika,
+że \(q\) jest wielomianem zerowym i wszystkie \(a_k=0\). Kwadratowa macierz \(V\) ma zatem
 trywialne jądro, więc jest odwracalna. Dla każdej prawej strony \(y\)
 otrzymujemy dokładnie jeden wektor współczynników.
 Adaptacja dowodu 1 w [[https://www.math.utah.edu/~tan/Numerics/Math%206620%20-%20Analysis%20of%20Numerical%20Methods%20II.pdf#page=22][C. H. Tan, /Analysis of Numerical Methods II/, §2.1, tw. 2.1.1]].
@@ -5887,11 +5897,7 @@ V5 = [t^k for t in x5, k in 0:4]
 @assert V5 \ vcat(y, -5) == [-5, -2, 5, 1, 0]
 #+end_src
 
-W punkcie \(0\) pozostaje wyłącznie wyraz wolny \(a_0\). Dlatego
-rozwiązanie układu daje od razu szukaną wartość. Dla danych pochodzących
-z nieznanej funkcji samo sprawdzenie \(Va=y\) mówi o zgodności w węzłach.
-Tutaj zgodność z \(f\) także między węzłami wynika z dodatkowej wiedzy
-o stopniu \(f\).
+W punkcie \(0\) pozostaje wyłącznie wyraz wolny, więc \(w_3(0)=a_0=-5\).
 
 #+begin_details
 #+HTML: <summary>Co się stanie, gdy powtórzymy węzeł?</summary>
@@ -5971,17 +5977,24 @@ Lagrange’a* oraz jego wartości w węzłach
 \ell_i(x_k)=
 \begin{cases}1 & k=i,\\ 0 & k\ne i.\end{cases}
 \end{equation*}
-Gdy \(k=i\), w każdym ułamku licznik jest równy mianownikowi.
-Gdy \(k\ne i\), w iloczynie występuje czynnik
-\((x_k-x_k)/(x_i-x_k)=0\). Macierz wartości \((\ell_i(x_k))\)
-z wierszem dla każdego \(x_k\) jest więc jednostkowa. Na przykład
-\(w_3(-1)=19\cdot0+1\cdot1+19\cdot0-1\cdot0=1\).
+Gdy \(k=i\), każdy ułamek wynosi \(1\). Gdy \(k\ne i\), jeden z liczników
+wynosi \(x_k-x_k=0\). Zapiszmy \(w_3(x)=\sum_{i=0}^3 b_i\ell_i(x)\).
+Podstawienie \(x=x_2=-4\) daje wiersz \((\ell_0(-4),\ldots,\ell_3(-4))=(0,0,1,0)\),
+więc \(w_3(-4)=b_2=19\). Cztery warunki w kolejności węzłów \(2,-1,-4,1\)
+tworzą układ z *macierzą jednostkową*
+\begin{equation*}
+\begin{pmatrix}
+1&0&0&0\\0&1&0&0\\0&0&1&0\\0&0&0&1
+\end{pmatrix}
+\begin{pmatrix}b_0\\b_1\\b_2\\b_3\end{pmatrix}
+=\begin{pmatrix}19\\1\\19\\-1\end{pmatrix}.
+\end{equation*}
 
 #+attr_html: :data-tytul Rozróżnienie · baza i współczynniki Lagrange’a
 #+begin_rozroznienie
 *Wielomian bazowy* \(\ell_i\) wyznaczają wszystkie węzły
 \(x_0,\ldots,x_n\). Możemy go zbudować, zanim poznamy choćby jeden
-odczyt. *Współczynnikiem* przy \(\ell_i\) jest odczyt \(y_i\).
+odczyt. Z układu odczytujemy *współczynniki* \(b_i=y_i\).
 Dlatego ta sama liczba \(19\) może mnożyć dwa różne wielomiany bazowe
 \(\ell_0\) i \(\ell_2\).
 #+end_rozroznienie
@@ -5995,14 +6008,16 @@ w_n(x)=\sum_{i=0}^{n}y_i\ell_i(x).
 \end{equation*}
 #+end_twierdzenie
 
-#+begin_details
-#+HTML: <summary>Dowód przez wartości w węzłach</summary>
-Każdy składnik ma stopień co najwyżej \(n\). Po podstawieniu \(x_k\)
-w sumie zostaje tylko \(y_k\ell_k(x_k)=y_k\), więc suma spełnia
-wszystkie warunki interpolacji. Jej jednoznaczność wynika z twierdzenia
-dla [[#interpolacja-postac-potegowa][postaci potęgowej]].
-Adaptacja konstrukcji z [[https://www.damtp.cam.ac.uk/user/hf323/L18-IB-NA/Lect01.pdf][H. Fawzi, /Numerical Analysis/, wykład 1, §1.1, s. 1–2]].
-#+end_details
+*Dlaczego ta suma daje szukany wielomian?* Suma \(S_n\) ma stopień co
+najwyżej \(n\), bo każdy \(\ell_i\) jest iloczynem \(n\) czynników
+liniowych podzielonym przez niezerową stałą. W dowolnym węźle \(x_k\)
+mamy \(\ell_k(x_k)=1\) oraz \(\ell_i(x_k)=0\) dla \(i\ne k\). Stąd
+\begin{equation*}
+S_n(x_k)=\sum_{i=0}^{n}y_i\ell_i(x_k)=y_k\ell_k(x_k)=y_k.
+\end{equation*}
+Suma spełnia wszystkie warunki interpolacji. Z [[interpolacja-jednoznacznosc][twierdzenia o jednoznaczności]]
+wynika zatem \(S_n(x)=w_n(x)\) dla każdego \(x\).
+Adaptacja dowodu z [[https://www.damtp.cam.ac.uk/user/hf323/L18-IB-NA/Lect01.pdf][H. Fawzi, /Numerical Analysis/, wykład 1, §1.2, s. 1–2]].
 
 *Przewidywanie.* W punkcie \(0\) pierwszy wielomian bazowy ma wartość
 \(\ell_0(0)=(1\cdot4\cdot(-1))/18=-2/9\). Podobnie otrzymujemy \(\ell_1(0)=4/9\),
@@ -6052,12 +6067,60 @@ jako drugi argument funkcji =lagrange=.
 :CUSTOM_ID: interpolacja-newton
 :END:
 
-*Jak dołączyć kolejny punkt do już wyznaczonego wykresu?* Wyobraźmy sobie,
-że odczyty z tabeli poznajemy po jednym. Dla pierwszego wystarczy pozioma
-prosta \(y=19\). Po drugim potrzebujemy prostej przez \((2,19)\) i \((-1,1)\).
-Przed trzecim krokiem spróbuj przewidzieć, gdzie wykres dodawanego
-składnika musi przeciąć oś \(x\), aby suma nadal przechodziła przez oba
-punkty. Na ilustracji \(w_k\) spełnia warunki dla pierwszych \(k+1\) par.
+*Postać Newtona w kolejnych krokach.* W kroku \(k\) szukamy wielomianu
+\(w_k\) stopnia co najwyżej \(k\), którego wykres przechodzi przez pierwsze
+\(k+1\) punktów z tabeli. Każdy krok dodaje jeden składnik z nowym
+współczynnikiem. Zaczynamy od funkcji stałej.
+\begin{equation*}
+\begin{aligned}
+w_0(x)&=c_0,\\
+w_1(x)&=c_0+c_1(x-x_0),\\
+w_2(x)&=c_0+c_1(x-x_0)+c_2(x-x_0)(x-x_1),\\
+w_3(x)&=c_0+c_1(x-x_0)+c_2(x-x_0)(x-x_1)\\
+      &\quad+c_3(x-x_0)(x-x_1)(x-x_2),\\
+      &\;\vdots\\
+w_n(x)&=c_0+c_1(x-x_0)+\cdots\\
+      &\quad+c_n(x-x_0)\cdots(x-x_{n-1}).
+\end{aligned}
+\end{equation*}
+Na przykład składnik dodany w \(w_2\) zawiera czynniki \(x-x_0\) i \(x-x_1\).
+W obu wcześniejszych węzłach wnosi więc zero. Współczynnik \(c_2\) możemy
+dobrać z warunku \(w_2(x_2)=y_2\).
+
+*Jak tabela wyznacza współczynniki?* W każdym kroku podstawiamy nowy
+węzeł \(x_k\) do wzoru na \(w_k\) i przyrównujemy wynik do odczytu \(y_k\).
+
+*Krok 0.* Pierwsza para to \((x_0,y_0)=(2,19)\). Ponieważ \(w_0(x)=c_0\),
+warunek \(w_0(2)=19\) daje \(c_0=19\). Zatem \(w_0(x)=19\) dla każdego \(x\).
+
+*Krok 1.* Druga para to \((x_1,y_1)=(-1,1)\). Poprzedni wielomian daje
+\(w_0(-1)=19\), a potrzebujemy \(w_1(-1)=1\). Z pierwszego węzła \(x_0=2\)
+pochodzi czynnik \(x-2\), więc \(w_1(x)=19+c_1(x-2)\).
+Podstawiamy \(x=-1\) i przyrównujemy wynik do odczytu \(1\).
+\begin{equation*}
+w_1(-1)=19+c_1((-1)-2)=1,\qquad c_1=\frac{1-19}{(-1)-2}=6.
+\end{equation*}
+Otrzymujemy \(w_1(x)=19+6(x-2)\).
+
+*Krok 2.* Trzecia para to \((x_2,y_2)=(-4,19)\). Dotychczasowy wielomian
+daje \(w_1(-4)=19+6(-4-2)=-17\). Dochodzi czynnik \(x-x_1=x-(-1)=x+1\).
+W węźle \(-4\) iloczyn \((x-2)(x+1)\) wynosi \((-6)(-3)=18\).
+Warunek \(w_2(-4)=19\) daje \(-17+18c_2=19\), więc \(c_2=2\).
+Stąd \(w_2(x)=19+6(x-2)+2(x-2)(x+1)\).
+
+*Krok 3.* Czwarta para to \((x_3,y_3)=(1,-1)\). W tym węźle
+\(w_2(1)=19+6(1-2)+2(1-2)(1+1)=9\).
+Dochodzi czynnik \(x-x_2=x-(-4)=x+4\). Cały iloczyn wynosi tu
+\((1-2)(1+1)(1+4)=-10\). Warunek \(w_3(1)=-1\) daje \(9-10c_3=-1\),
+więc \(c_3=1\). Ostatecznie
+\begin{equation*}
+\begin{aligned}
+w_3(x)={}&19+6(x-2)+2(x-2)(x+1)\\
+         &+(x-2)(x+1)(x+4).
+\end{aligned}
+\end{equation*}
+Przed każdym krokiem animacji przewidź, w których węzłach dodawany
+składnik przyjmie zero i o ile zmieni wartość sumy w nowym węźle.
 
 #+HTML: <figure id="interpolacja-animacja-newton" class="visual interpolacja-animacja" data-metoda="newton" aria-label="Dodawanie składników Newtona">
 #+begin_export html
@@ -6078,37 +6141,48 @@ punkty. Na ilustracji \(w_k\) spełnia warunki dla pierwszych \(k+1\) par.
 #+end_export
 #+HTML: <figcaption>
 #+attr_html: :class interpolacja-etapy
-1. \(w_0(x)=19\). Pierwszy odczyt wyznacza prostą poziomą. Przechodzi ona także przez \((-4,19)\), bo w tym węźle odczyt ma tę samą wartość.
-2. \(w_1(x)=w_0(x)+6(x-2)\). W węźle \(-1\) dodajemy \(-18\) do \(19\) i otrzymujemy \(1\). W węźle \(2\) poprawka wynosi zero.
-3. \(w_2(x)=w_1(x)+2(x-2)(x+1)\). W węźle \(-4\) dodajemy \(36\) do \(-17\) i otrzymujemy \(19\). Oba wcześniejsze punkty pozostają na wykresie.
-4. \(w_3(x)=w_2(x)+(x-2)(x+1)(x+4)\). W węźle \(1\) dodajemy \(-10\) do \(9\) i otrzymujemy \(-1\). Poprawka znika w trzech wcześniejszych węzłach.
+1. \(w_0(x)=19\). Pozioma prosta przez \((2,19)\) przechodzi także przez \((-4,19)\), bo oba odczyty są równe.
+2. \(w_1(x)=w_0(x)+6(x-2)\). Obie proste przecinają się w \((2,19)\). Nowa przechodzi przez \((-1,1)\).
+3. \(w_2(x)=w_1(x)+2(x-2)(x+1)\). Parabola przechodzi przez oba wcześniejsze punkty i przez \((-4,19)\).
+4. \(w_3(x)=w_2(x)+(x-2)(x+1)(x+4)\). W \(x=1\) wartość maleje z \(9\) do \(-1\). Trzy wcześniejsze punkty pozostają na wykresie.
 #+HTML: </figcaption></figure>
 
-*Jak wyznaczyć poprawkę?* Do stałej \(w_0(x)=19\) dodajemy
-\(c_1(x-2)\). Czynnik \(x-2\) zapewnia, że \(w_1(2)=19\) dla każdego
-\(c_1\). Wartość \(c_1\) wyznaczamy z drugiego odczytu.
+*Te same kroki w zapisie macierzowym.* Przy \(c_0,c_1,c_2,c_3\) we
+wzorze na \(w_3\) stoją kolejno \(1\), \(x-2\), \((x-2)(x+1)\)
+i \((x-2)(x+1)(x+4)\). Wstawiamy po kolei \(2,-1,-4,1\). Na przykład
+dla \(x_2=-4\) otrzymujemy trzeci wiersz
+\((1,-6,(-6)(-3),18\cdot0)=(1,-6,18,0)\). Cztery warunki dają układ
 \begin{equation*}
-w_1(-1)=19+c_1(-1-2)=1,\qquad c_1=\frac{1-19}{-1-2}=6.
+\begin{pmatrix}
+1&0&0&0\\1&-3&0&0\\1&-6&18&0\\1&-1&-2&-10
+\end{pmatrix}
+\begin{pmatrix}c_0\\c_1\\c_2\\c_3\end{pmatrix}
+=\begin{pmatrix}19\\1\\19\\-1\end{pmatrix}.
 \end{equation*}
-Przy dołączaniu węzła \(x_k\) potrzebujemy po jednym czynniku dla
-każdego z wcześniejszych węzłów. Przyjmujemy \(B_0(x)=1\), \(c_0=y_0\),
-a dla \(k\geq1\) zapisujemy
+Zera nad przekątną wynikają stąd, że każdy nowy składnik znika we
+wcześniejszych węzłach. Wyznaczając kolejno \(c_0,c_1,c_2,c_3\),
+wykonaliśmy [[#liniowe-uklad-dolnotrojkatny-podstawianie-w-przod][podstawianie w przód]] w tym *układzie dolnotrójkątnym*.
+
+*Dlaczego poprawka ma właśnie taką postać?* W kroku \(k\geq1\) różnica
+\(w_k-w_{k-1}\) musi zniknąć w każdym z \(k\) wcześniejszych węzłów.
+Jest więc podzielna przez każdy z czynników \(x-x_0,\ldots,x-x_{k-1}\).
+Węzły są różne, a stopień różnicy nie przekracza \(k\), zatem różnica
+jest stałą wielokrotnością ich iloczynu. Oznaczmy ten iloczyn przez \(B_k(x)\).
+Przyjmując \(B_0(x)=1\) i \(c_0=y_0\), otrzymujemy dla \(k\geq1\)
 \begin{equation*}
-\begin{aligned}
-B_k(x)&=\prod_{j=0}^{k-1}(x-x_j),\\
-w_k(x)&=w_{k-1}(x)+c_k B_k(x).
-\end{aligned}
+B_k(x)=\prod_{j=0}^{k-1}(x-x_j),\qquad
+w_k(x)=w_{k-1}(x)+c_kB_k(x).
 \end{equation*}
-W nowym węźle poprzedni wielomian przewiduje wartość \(w_{k-1}(x_k)\),
-a odczyt z tabeli wynosi \(y_k=f(x_k)\). Dodawany składnik ma uzupełnić
-dokładnie tę różnicę. Z warunku \(w_k(x_k)=y_k\) otrzymujemy
+W każdym wcześniejszym węźle \(x_i\) jeden czynnik to \(x_i-x_i=0\).
+Stąd \(w_k(x_i)=w_{k-1}(x_i)=y_i\) dla \(i<k\). W nowym węźle
+\(B_k(x_k)\ne0\), więc warunek \(w_k(x_k)=y_k\) wyznacza współczynnik
 \begin{equation*}
-c_k B_k(x_k)=y_k-w_{k-1}(x_k),\qquad
 c_k=\frac{y_k-w_{k-1}(x_k)}{B_k(x_k)}.
 \end{equation*}
-Przy parami różnych węzłach mianownik jest niezerowy.
-Dla \(i<k\) mamy \(B_k(x_i)=0\). Dlatego macierz o elementach
-\(B_k(x_i)\), z wierszami numerowanymi przez \(i\), jest dolnotrójkątna.
+Tak otrzymany \(w_k\) ma stopień co najwyżej \(k\) i spełnia pierwsze
+\(k+1\) warunków. Z [[interpolacja-jednoznacznosc][twierdzenia o jednoznaczności]] wynika, że jest to jedyny
+interpolant tych punktów. Dla \(k=n\) wzory Newtona i Lagrange’a dają
+zatem tę samą wartość w każdym \(x\).
 
 Jak obliczyć wszystkie \(c_k\) bez rozwijania kolejnych wielomianów?
 Zapisujemy dane jako \(f[x_i]=y_i\). *Iloraz różnicowy* pierwszego rzędu
@@ -6154,25 +6228,17 @@ W konstrukcji \(w_k=w_{k-1}+c_k B_k\) jedynie \(B_k\) wnosi potęgę
 a \(c_0=y_0\). Adaptacja dowodu z [[https://gustavdelius.github.io/NumericalAnalysis2018-23/chapter06.html][G. W. Delius, /Numerical Analysis/, §6.1.2, tw. 6.4]].
 #+end_details
 
-*Przewidywanie.* Zachowajmy kolejność węzłów z tabeli. Wszystkie są
-różne, więc możemy wypełniać kolumny od lewej do prawej.
-Na przykład pierwszy iloraz drugiego rzędu wynosi \((-6-6)/(-4-2)=2\).
+*Przewidywanie.* Zachowajmy kolejność węzłów. Z dwóch sąsiednich liczb
+w jednej kolumnie obliczamy liczbę w następnej. W pierwszym wierszu
+powinniśmy otrzymać znalezione już współczynniki \(19,6,2,1\).
 
 | \(x_i\) | \(y_i\) | Rząd 1 | Rząd 2 | Rząd 3 |
 |---------+---------+--------+--------+--------|
-|       2 |      19 |      6 |      2 |      1 |
-|      -1 |       1 |     -6 |      1 |        |
-|      -4 |      19 |     -4 |        |        |
+|       2 |      19 | \(\frac{1-19}{-1-2}=6\) | \(\frac{-6-6}{-4-2}=2\) | \(\frac{1-2}{1-2}=1\) |
+|      -1 |       1 | \(\frac{19-1}{-4-(-1)}=-6\) | \(\frac{-4-(-6)}{1-(-1)}=1\) |        |
+|      -4 |      19 | \(\frac{-1-19}{1-(-4)}=-4\) |        |        |
 |       1 |      -1 |        |        |        |
 
-Z pierwszego wiersza odczytujemy \(c=(19,6,2,1)\), skąd
-\begin{equation*}
-\begin{aligned}
-w_3(x)={}&19+6(x-2)\\
-         &+2(x-2)(x+1)\\
-         &+(x-2)(x+1)(x+4).
-\end{aligned}
-\end{equation*}
 Wartość w \(x=0\) możemy obliczyć schematem zagnieżdżonym.
 Zaczynamy od ostatniego współczynnika \(1\). Kolejno otrzymujemy
 \(2+4\cdot1=6\), następnie \(6+1\cdot6=12\) i wreszcie
@@ -6211,28 +6277,20 @@ c = wspolczynniki_newtona(x, y)
 @assert wartosc_newtona(x, c, 0) == -5
 #+end_src
 
-*Wyjaśnienie.* Przed dodaniem czwartego węzła mieliśmy
-\(w_2(x)=19+6(x-2)+2(x-2)(x+1)\), więc \(w_2(1)=9\).
-W węźle \(1\) nowy składnik \((x-2)(x+1)(x+4)\) daje \(-10\),
-a w trzech poprzednich daje zero. W ten sposób \(9\) zmienia się
-na \(-1\) i wszystkie cztery warunki są spełnione.
-
-#+attr_html: :id interpolacja-porownanie :data-tytul Rozróżnienie · dwa sposoby budowania sumy
+#+attr_html: :id interpolacja-porownanie :data-tytul Rozróżnienie · trzy bazy interpolacji
 #+begin_rozroznienie
-*Od których danych zależy kolejny składnik?*
+W każdej macierzy wiersz odpowiada węzłowi, a kolumna wielomianowi bazowemu.
+Wpisujemy jego wartość w tym węźle. Prawą stroną jest ten sam wektor odczytów \(y\).
 
-| Postać | Co wyznacza wielomian bazowy? | Co wyznacza jego współczynnik? |
-|--------+-------------------------------+--------------------------------|
-| Lagrange’a | Dla \(\ell_k\) potrzebne są wszystkie węzły \(x_0,\ldots,x_n\). | Współczynnikiem jest jedna wartość \(y_k\). |
-| Newtona | \(B_0=1\). W \(B_k\) dla \(k\geq1\) występują tylko wcześniejsze węzły \(x_0,\ldots,x_{k-1}\). | \(c_0=y_0\). Do obliczenia \(c_k\) służą pary \((x_0,y_0),\ldots,(x_k,y_k)\). |
+| Postać i macierz | Wielomiany bazowe | Współczynniki |
+|------------------+-------------------+---------------|
+| Potęgowa · Vandermonde’a | \(1,x,\ldots,x^n\) dla każdej tabeli danych. | Wektor \(a\) wyznaczamy z układu \(Va=y\). |
+| Lagrange’a · jednostkowa | \(\ell_k\) wyznaczają wszystkie węzły \(x_0,\ldots,x_n\). | \(b_k=y_k\). |
+| Newtona · dolnotrójkątna | \(B_0=1\). Dla \(k\geq1\) iloczyn \(B_k\) tworzymy z wcześniejszych węzłów \(x_0,\ldots,x_{k-1}\). | \(c_0=y_0\). Dla \(k\geq1\) współczynnik \(c_k\) wyznaczają pary \((x_0,y_0),\ldots,(x_k,y_k)\). |
 
-W animacji Lagrange’a wszystkie cztery węzły ustaliliśmy od początku.
-Już \(S_0=19\ell_0\) jest tu wielomianem trzeciego stopnia. Dołączenie
-kolejnego węzła do tabeli zmieniłoby każdy z dotychczasowych wielomianów
-\(\ell_i\). W animacji Newtona \(w_k\) ma stopień co najwyżej \(k\)
-i zależy tylko od dotychczasowych par. Nowa para wyznacza jedną poprawkę
-do \(w_k\). Gdy uwzględnimy wszystkie cztery pary, obie konstrukcje dają
-ten sam \(w_3\) na mocy jednoznaczności interpolacji.
+W animacji Lagrange’a już \(S_0=19\ell_0\) ma stopień trzy. Dopisanie
+węzła zmieniłoby każdy z dotychczasowych \(\ell_i\). U Newtona \(w_k\)
+ma stopień co najwyżej \(k\), a nowa para wyznacza jedną poprawkę do \(w_k\).
 #+end_rozroznienie
 
 #+begin_details
