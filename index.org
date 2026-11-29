@@ -5731,6 +5731,426 @@ Metody numeryczne · Model matematyczny → metoda obliczeniowa → program
 #+end_stopka
 
 
+* Reprezentacja funkcji
+:PROPERTIES:
+:CUSTOM_ID: reprezentacja-funkcji
+:CHAPTER_DESCRIPTION: Jeden wielomian interpolacyjny w trzech bazach. Od tabeli wartości do obliczenia wartości między węzłami.
+:HTML_CONTAINER: section
+:HTML_CONTAINER_CLASS: book-chapter chapter-liniowe chapter-interpolacja
+:END:
+
+#+attr_html: :class lead
+Znamy wartości funkcji w czterech punktach. Jak na ich podstawie
+wyznaczyć wartość wielomianu między tymi punktami?
+
+** Interpolacja wielomianowa
+:PROPERTIES:
+:CUSTOM_ID: interpolacja-wielomianowa
+:HTML_CONTAINER: section
+:END:
+
+W tabeli zapisano cztery pary \((x_i,y_i)\). Chcemy odczytać z niej,
+jaką wartość w \(x=0\) przyjmie wielomian stopnia co najwyżej trzy
+przechodzący przez wszystkie cztery punkty.
+
+| \(i\)   |  0 |  1 |  2 |  3 |
+|---------+----+----+----+----|
+| \(x_i\) |  2 | -1 | -4 |  1 |
+| \(y_i\) | 19 |  1 | 19 | -1 |
+
+Liczby \(x_i\) nazywamy *węzłami interpolacji*. Dla \(n+1\) węzłów
+szukamy wielomianu \(w_n\) stopnia co najwyżej \(n\), który spełnia
+*warunki interpolacji* \(w_n(x_i)=y_i\) dla \(i=0,\ldots,n\).
+Ograniczenie stopnia ma znaczenie. Do rozwiązania można dodać dowolną
+wielokrotność \((x-x_0)\cdots(x-x_n)\) i nadal zachować wartości w tabeli.
+
+*** Wielomian interpolacyjny w postaci potęgowej
+:PROPERTIES:
+:CUSTOM_ID: interpolacja-postac-potegowa
+:END:
+
+*Jak przejść od danych do współczynników?* Zapiszmy
+\(w_3(x)=a_0+a_1x+a_2x^2+a_3x^3\). Pierwsza para daje równanie
+\(a_0+2a_1+4a_2+8a_3=19\). Każda następna dostarcza jeszcze jednego
+równania. Otrzymujemy znany z poprzednich rozdziałów problem liniowy
+\begin{equation*}
+\begin{pmatrix}
+1&2&4&8\\1&-1&1&-1\\1&-4&16&-64\\1&1&1&1
+\end{pmatrix}
+\begin{pmatrix}a_0\\a_1\\a_2\\a_3\end{pmatrix}
+=\begin{pmatrix}19\\1\\19\\-1\end{pmatrix}.
+\end{equation*}
+Ogólnie szukamy \(w_n(x)=\sum_{k=0}^{n}a_k x^k\). Wiersz macierzy ma postać \((1,x_i,\ldots,x_i^n)\).
+Tak zbudowaną macierz \(V\) nazywamy *macierzą Vandermonde’a*.
+Przy powtórzeniu węzła dwa wiersze byłyby jednakowe. Co zapewnia
+rozwiązywalność układu \(Va=y\), gdy węzły są parami różne?
+
+#+attr_html: :data-tytul Twierdzenie · istnienie i jednoznaczność
+#+begin_twierdzenie
+*Twierdzenie.* Dla \(n+1\) parami różnych węzłów rzeczywistych
+i dowolnych wartości rzeczywistych \(y_0,\ldots,y_n\) istnieje
+dokładnie jeden wielomian stopnia co najwyżej \(n\) spełniający
+wszystkie warunki interpolacji.
+#+end_twierdzenie
+
+#+begin_details
+#+HTML: <summary>Dowód przez układ jednorodny</summary>
+Załóżmy, że \(Va=0\). Wielomian \(q(x)=a_0+a_1x+\cdots+a_nx^n\)
+zeruje się wtedy w \(n+1\) różnych punktach. Niezerowy wielomian stopnia
+co najwyżej \(n\) ma najwyżej \(n\) różnych pierwiastków. Stąd \(q\)
+jest zerowy i wszystkie \(a_k=0\). Kwadratowa macierz \(V\) ma zatem
+trywialne jądro, więc jest odwracalna. Dla każdej prawej strony \(y\)
+otrzymujemy dokładnie jeden wektor współczynników.
+Adaptacja dowodu 1 w [[https://www.math.utah.edu/~tan/Numerics/Math%206620%20-%20Analysis%20of%20Numerical%20Methods%20II.pdf#page=22][C. H. Tan, /Analysis of Numerical Methods II/, §2.1, tw. 2.1.1]].
+#+end_details
+
+*Co przewidujemy dla tabeli?* Węzły \(2,-1,-4,1\) są parami różne.
+Możemy więc zidentyfikować rozwiązanie, sprawdzając jeden wielomian.
+Dane otrzymano z \(f(x)=x^3+5x^2-2x-5\). Podstawienie kolejnych węzłów
+daje \(19,1,19,-1\). Ponieważ \(f\) ma stopień trzy, twierdzenie daje
+\(w_3=f\). Przewidujemy zatem \(a=(-5,-2,5,1)^T\) i \(w_3(0)=-5\).
+
+*Sprawdzenie w Julii.* Wprowadźmy tylko dane z tabeli. Operator =\=
+rozwiązuje układ, a =evalpoly= oblicza wartość z otrzymanych
+współczynników schematem Hornera, \(a_0+x(a_1+x(a_2+xa_3))\).
+W kolejnych fragmentach korzystamy z tych samych wektorów. Dla tego
+małego przykładu wybieramy liczby wymierne, by wykonać rachunek dokładnie.
+
+#+NAME: interpolacja-kod-potegowa
+#+begin_src julia
+using LinearAlgebra
+
+x = Rational{Int}[2, -1, -4, 1]
+y = Rational{Int}[19, 1, 19, -1]
+V = [t^k for t in x, k in 0:(length(x)-1)]
+a = V \ y
+@assert a == [-5, -2, 5, 1]
+@assert V * a == y
+@assert evalpoly(0, a) == -5
+#+end_src
+
+W punkcie \(0\) pozostaje wyłącznie wyraz wolny \(a_0\). Dlatego
+rozwiązanie układu daje od razu szukaną wartość. Dla danych pochodzących
+z nieznanej funkcji samo sprawdzenie \(Va=y\) mówi o zgodności w węzłach.
+Tutaj zgodność z \(f\) także między węzłami wynika z dodatkowej wiedzy
+o stopniu \(f\).
+
+#+begin_details
+#+HTML: <summary>Co się stanie, gdy powtórzymy węzeł?</summary>
+Zastąpmy ostatnią parę \((1,-1)\) parą \((2,-1)\). W tabeli był już
+odczyt \((2,19)\). Dwa identyczne wiersze macierzy wymagałyby teraz
+jednocześnie \(w(2)=19\) i \(w(2)=-1\). Ten układ jest sprzeczny.
+#+end_details
+
+*** Wielomian interpolacyjny Lagrange’a
+:PROPERTIES:
+:CUSTOM_ID: interpolacja-lagrange
+:END:
+
+*Czy wartości z tabeli mogą być od razu współczynnikami?* Szukamy
+wielomianu \(\ell_0\), który wybiera pierwszy odczyt. Ma przyjmować
+\(0\) w węzłach \(-1,-4,1\), więc bierzemy iloczyn
+\((x+1)(x+4)(x-1)\). W węźle \(2\) ten iloczyn wynosi \(18\).
+Po podzieleniu przez \(18\) otrzymujemy \(\ell_0(2)=1\).
+
+Zastosujmy ten sam pomysł do dowolnego węzła \(x_i\). Dla \(j\ne i\)
+mamy \(x_i-x_j\ne0\), więc możemy zdefiniować
+\begin{equation*}
+\ell_i(x)=\prod_{\substack{0\leq j\leq n\\ j\ne i}}
+              \frac{x-x_j}{x_i-x_j}.
+\end{equation*}
+W punkcie \(x_i\) każdy czynnik jest równy jeden. W innym węźle
+\(x_k\) czynnik z \(j=k\) znika. Macierz wartości \(\ell_i(x_k)\)
+jest więc jednostkowa. Równe odczyty \(y_0=y_2=19\) nie przeszkadzają
+w konstrukcji, bo w mianownikach występują różnice węzłów.
+
+#+attr_html: :data-tytul Twierdzenie · wzór Lagrange’a
+#+begin_twierdzenie
+*Twierdzenie.* Dla parami różnych węzłów jedyny wielomian interpolacyjny
+stopnia co najwyżej \(n\) można zapisać w postaci
+\begin{equation*}
+w_n(x)=\sum_{i=0}^{n}y_i\ell_i(x).
+\end{equation*}
+#+end_twierdzenie
+
+#+begin_details
+#+HTML: <summary>Dowód przez wartości w węzłach</summary>
+Każdy składnik ma stopień co najwyżej \(n\). Po podstawieniu \(x_k\)
+w sumie zostaje tylko \(y_k\ell_k(x_k)=y_k\), więc suma spełnia
+wszystkie warunki interpolacji. Jej jednoznaczność wynika z twierdzenia
+dla [[#interpolacja-postac-potegowa][postaci potęgowej]].
+Adaptacja konstrukcji z [[https://www.damtp.cam.ac.uk/user/hf323/L18-IB-NA/Lect01.pdf][H. Fawzi, /Numerical Analysis/, wykład 1, §1.1, s. 1–2]].
+#+end_details
+
+*Przewidywanie.* W punkcie \(0\) pierwszy wielomian bazowy ma wartość
+\(\ell_0(0)=(1\cdot4\cdot(-1))/18=-2/9\). Podobnie otrzymujemy \(\ell_1(0)=4/9\),
+\(\ell_2(0)=-1/45\) oraz \(\ell_3(0)=4/5\). Twierdzenie pozwala
+użyć tych czterech liczb jako wag. Po zsumowaniu wkładów powinniśmy
+otrzymać \(19(-2/9)+4/9+19(-1/45)-4/5=-5\).
+
+*Sprawdzenie w Julii.* Dla każdego odczytu obliczamy wagę w punkcie
+\(t\) i dodajemy jego wkład do sumy.
+
+#+NAME: interpolacja-kod-lagrange
+#+begin_src julia
+function lagrange(x, y, t)
+    suma = zero(eltype(y))
+    for i in eachindex(x)
+        waga = one(eltype(x))
+        for j in eachindex(x)
+            if j != i
+                waga *= (t - x[j]) / (x[i] - x[j])
+            end
+        end
+        suma += y[i] * waga
+    end
+    return suma
+end
+
+@assert [lagrange(x, y, t) for t in x] == y
+@assert lagrange(x, y, 0) == -5
+#+end_src
+
+W węźle do sumy wnosi wkład tylko jeden odczyt. Między węzłami może
+ich być kilka, także z ujemnymi wagami, jak dla \(t=0\). Jeśli na tej
+samej siatce zmierzymy inną wielkość, możemy ponownie użyć tych samych wag
+dla tego samego \(t\). Zależą one wyłącznie od \(t\) i węzłów.
+
+#+begin_details
+#+HTML: <summary>Jak zmiana jednego odczytu wpłynie na wynik?</summary>
+Zachowajmy węzły i zmieńmy tylko pierwszy odczyt z \(19\) na \(28\).
+Nowy wielomian różni się od poprzedniego o \(9\ell_0(x)\). Ponieważ
+\(\ell_0(0)=-2/9\), wynik w punkcie \(0\) zmniejszy się o \(2\),
+z \(-5\) do \(-7\). Sprawdź to, podając zmieniony wektor wartości
+jako drugi argument funkcji =lagrange=.
+#+end_details
+
+*** Wielomian interpolacyjny Newtona
+:PROPERTIES:
+:CUSTOM_ID: interpolacja-newton
+:END:
+
+*Jak dodać nowy węzeł i zachować wcześniejsze obliczenia?* Zacznijmy
+od \(w_0(x)=19\). Aby przejść także przez \((-1,1)\), dodajmy składnik
+\(c_1(x-2)\). W pierwszym węźle składnik znika, a w drugim ma zmienić
+\(19\) na \(1\). Stąd \(c_1=(1-19)/(-1-2)=6\). Kolejne poprawki
+muszą znikać we wszystkich dotychczasowych węzłach. Wybierzmy zatem \(B_0(x)=1\),
+a dla \(k\geq1\) zbudujmy bazę i poprawkę według reguły
+\begin{equation*}
+\begin{aligned}
+B_k(x)&=\prod_{j=0}^{k-1}(x-x_j),\\
+w_k(x)&=w_{k-1}(x)+c_k B_k(x).
+\end{aligned}
+\end{equation*}
+W nowym węźle potrzebujemy \(w_k(x_k)=y_k\), więc
+\(c_k=(y_k-w_{k-1}(x_k))/B_k(x_k)\).
+Przy parami różnych węzłach mianownik jest niezerowy.
+Dla \(i<k\) mamy \(B_k(x_i)=0\). Dlatego macierz o elementach
+\(B_k(x_i)\), z wierszami numerowanymi przez \(i\), jest dolnotrójkątna.
+
+Jak obliczyć wszystkie \(c_k\) bez rozwijania kolejnych wielomianów?
+Zapisujemy dane jako \(f[x_i]=y_i\). *Iloraz różnicowy* pierwszego rzędu
+jest nachyleniem siecznej. Na przykład \(f[2,-1]=6\).
+Ilorazy wyższych rzędów obliczamy z dwóch sąsiednich ilorazów
+poprzedniego rzędu. Ich różnicę dzielimy przez różnicę skrajnych węzłów.
+\begin{equation*}
+f[x_i,\ldots,x_{i+r}]=
+\frac{f[x_{i+1},\ldots,x_{i+r}]-f[x_i,\ldots,x_{i+r-1}]}{x_{i+r}-x_i},
+\qquad r\geq1.
+\end{equation*}
+
+#+attr_html: :data-tytul Twierdzenie · współczynniki w bazie Newtona
+#+begin_twierdzenie
+*Twierdzenie.* Dla parami różnych węzłów współczynniki wielomianu
+w bazie Newtona spełniają \(c_k=f[x_0,\ldots,x_k]\). Wobec tego
+\begin{equation*}
+w_n(x)=\sum_{k=0}^{n}f[x_0,\ldots,x_k] B_k(x).
+\end{equation*}
+#+end_twierdzenie
+
+#+begin_details
+#+HTML: <summary>Dlaczego rekurencja daje współczynniki Newtona?</summary>
+Oznaczmy przez \(p_{i,r}\) interpolant stopnia co najwyżej \(r\) na
+węzłach \(x_i,\ldots,x_{i+r}\), a przez \(d_{i,r}\) jego współczynnik
+przy \(x^r\). Mamy \(d_{i,0}=y_i\). Dla \(r\geq1\) zachodzi
+\begin{equation*}
+p_{i,r}(x)=
+\frac{(x-x_i)p_{i+1,r-1}(x)-(x-x_{i+r})p_{i,r-1}(x)}{x_{i+r}-x_i}.
+\end{equation*}
+Po prawej stoi wielomian stopnia co najwyżej \(r\). W każdym skrajnym
+węźle jeden składnik znika, a drugi po podzieleniu daje właściwy odczyt.
+W każdym wewnętrznym węźle oba krótsze interpolanty mają tę samą wartość
+\(y_j\), więc licznik wynosi \((x_{i+r}-x_i)y_j\). Jednoznaczność
+interpolacji uzasadnia równość wielomianów.
+
+Porównanie współczynników przy \(x^r\) daje
+\(d_{i,r}=(d_{i+1,r-1}-d_{i,r-1})/(x_{i+r}-x_i)\).
+To ta sama wartość początkowa i ta sama rekurencja co dla ilorazów
+różnicowych, więc \(d_{i,r}=f[x_i,\ldots,x_{i+r}]\).
+W konstrukcji \(w_k=w_{k-1}+c_k B_k\) jedynie \(B_k\) wnosi potęgę
+\(x^k\), ze współczynnikiem jeden. Zatem \(c_k=d_{0,k}\) dla \(k\geq1\),
+a \(c_0=y_0\). Adaptacja dowodu z [[https://gustavdelius.github.io/NumericalAnalysis2018-23/chapter06.html][G. W. Delius, /Numerical Analysis/, §6.1.2, tw. 6.4]].
+#+end_details
+
+*Przewidywanie.* Zachowajmy kolejność węzłów z tabeli. Wszystkie są
+różne, więc możemy wypełniać kolumny od lewej do prawej.
+Na przykład pierwszy iloraz drugiego rzędu wynosi \((-6-6)/(-4-2)=2\).
+
+| \(x_i\) | \(y_i\) | Rząd 1 | Rząd 2 | Rząd 3 |
+|---------+---------+--------+--------+--------|
+|       2 |      19 |      6 |      2 |      1 |
+|      -1 |       1 |     -6 |      1 |        |
+|      -4 |      19 |     -4 |        |        |
+|       1 |      -1 |        |        |        |
+
+Z pierwszego wiersza odczytujemy \(c=(19,6,2,1)\), skąd
+\begin{equation*}
+\begin{aligned}
+w_3(x)={}&19+6(x-2)\\
+         &+2(x-2)(x+1)\\
+         &+(x-2)(x+1)(x+4).
+\end{aligned}
+\end{equation*}
+Wartość w \(x=0\) możemy obliczyć schematem zagnieżdżonym.
+Zaczynamy od ostatniego współczynnika \(1\). Kolejno otrzymujemy
+\(2+4\cdot1=6\), następnie \(6+1\cdot6=12\) i wreszcie
+\(19-2\cdot12=-5\), zgodnie z przewidywaniem dla obu wcześniejszych postaci.
+
+*Sprawdzenie w Julii.* W kolumnie o indeksie \(r+1\) zapisujemy
+ilorazy rzędu \(r\). Poniższy kod korzysta z wprowadzonych wcześniej
+danych wymiernych.
+
+#+NAME: interpolacja-kod-newton
+#+begin_src julia
+function wspolczynniki_newtona(x, y)
+    m = length(x)
+    typ_ilorazu = typeof(y[1] / one(x[1]))
+    D = zeros(typ_ilorazu, m, m)
+    D[:, 1] = y
+    for r in 1:(m-1)
+        for i in 1:(m-r)
+            D[i, r+1] = (D[i+1, r] - D[i, r]) / (x[i+r] - x[i])
+        end
+    end
+    return D[1, :]
+end
+
+function wartosc_newtona(x, c, t)
+    wynik = c[end]
+    for k in (length(c)-1):-1:1
+        wynik = c[k] + (t - x[k]) * wynik
+    end
+    return wynik
+end
+
+c = wspolczynniki_newtona(x, y)
+@assert c == [19, 6, 2, 1]
+@assert [wartosc_newtona(x, c, t) for t in x] == y
+@assert wartosc_newtona(x, c, 0) == -5
+#+end_src
+
+*Wyjaśnienie.* Przed dodaniem czwartego węzła mieliśmy
+\(w_2(x)=19+6(x-2)+2(x-2)(x+1)\), więc \(w_2(1)=9\).
+W węźle \(1\) nowy składnik \((x-2)(x+1)(x+4)\) daje \(-10\),
+a w trzech poprzednich daje zero. W ten sposób \(9\) zmienia się
+na \(-1\) i wszystkie cztery warunki są spełnione. Trzy bazy prowadzą
+do różnych współczynników, ale jednoznaczność wymusza ten sam wielomian
+i tę samą wartość w każdym punkcie w arytmetyce dokładnej.
+
+#+begin_details
+#+HTML: <summary>Jak zmienia się wykres po dodaniu czwartego węzła?</summary>
+#+HTML: <figure id="interpolacja-newton-dopisanie-wezla">
+#+begin_export html
+<svg xmlns="http://www.w3.org/2000/svg" width="510" height="287" viewBox="0 0 510 287"
+     style="max-width:100%;height:auto" role="img"
+     aria-labelledby="interpolacja-newton-wykres-tytul interpolacja-newton-wykres-opis">
+  <title id="interpolacja-newton-wykres-tytul">Wykres wielomianu Newtona przed dodaniem czwartego węzła i po jego dodaniu</title>
+  <desc id="interpolacja-newton-wykres-opis">Krzywa przerywana i krzywa ciągła przecinają się w punktach (−4, 19), (−1, 1) i (2, 19). Dla x = 1 krzywa przerywana przechodzi przez pusty znacznik o wysokości 9. Krzywa ciągła przechodzi przez nowy węzeł o wysokości −1.</desc>
+  <g font-family="system-ui,sans-serif" font-size="15" fill="#25322e">
+    <g fill="none" stroke-width="2.8">
+      <path d="M47 25h30" stroke="#855320" stroke-dasharray="7 4"/>
+      <path d="M261 25h30" stroke="#196551"/>
+    </g>
+    <text x="85" y="30">w₂ · trzy węzły</text>
+    <text x="299" y="30">w₃ · cztery węzły</text>
+    <rect x="60" y="59" width="396" height="196" fill="#faf9f5"/>
+    <g fill="none" stroke="#d6dcd6">
+      <path d="M60 73h396M60 108h396M60 143h396M60 178h396M60 248h396"/>
+      <path d="M72 59v196M134 59v196M196 59v196M258 59v196M382 59v196M444 59v196"/>
+    </g>
+    <path d="M60 213h396M320 59v196" fill="none" stroke="#8d9990"/>
+    <g text-anchor="end" fill="#505e56">
+      <text x="50" y="78">20</text><text x="50" y="113">15</text>
+      <text x="50" y="148">10</text><text x="50" y="183">5</text>
+      <text x="50" y="218">0</text><text x="50" y="253">−5</text>
+    </g>
+    <g text-anchor="middle" fill="#505e56">
+      <text x="72" y="276">−4</text><text x="134" y="276">−3</text>
+      <text x="196" y="276">−2</text><text x="258" y="276">−1</text>
+      <text x="320" y="276">0</text><text x="382" y="276">1</text>
+      <text x="444" y="276">2</text>
+    </g>
+    <text x="43" y="55" font-style="italic">y</text>
+    <text x="470" y="275" font-style="italic">x</text>
+    <g fill="none" stroke-width="2.8">
+      <path d="M72 80Q258 332 444 80" stroke="#855320" stroke-dasharray="7 4"/>
+      <path d="M72 80C196 -4 320 500 444 80" stroke="#196551"/>
+    </g>
+    <g fill="#25322e" stroke="#faf9f5" stroke-width="1.3">
+      <circle cx="72" cy="80" r="4.6"/><circle cx="258" cy="206" r="4.6"/>
+      <circle cx="444" cy="80" r="4.6"/>
+    </g>
+    <circle cx="382" cy="150" r="4.7" fill="#faf9f5" stroke="#855320" stroke-width="2.5"/>
+    <circle cx="382" cy="220" r="4.7" fill="#196551" stroke="#faf9f5" stroke-width="1.3"/>
+    <text x="374" y="142" text-anchor="end" fill="#744719">w₂(1) = 9</text>
+    <text x="391" y="238" fill="#175644">w₃(1) = −1</text>
+  </g>
+</svg>
+#+end_export
+#+HTML: <figcaption>
+W punkcie \(x=1\) poprawka obniża wartość wielomianu o \(10\).
+W trzech dotychczasowych węzłach poprawka jest równa zeru.
+#+HTML: </figcaption></figure>
+#+end_details
+
+*Nowe dane. Wróć do założeń.* Inna funkcja daje te same cztery odczyty,
+a dodatkowo znamy jej wartość \(3\) w punkcie \(0\). Do tabeli
+dołączmy więc parę \((0,3)\). Sprawdź, czy węzły pozostają parami różne.
+Jakiego stopnia potrzeba teraz? Przed uruchomieniem programu oblicz
+\(c_4\) i przewidź, które współczynniki Newtona zachowają swoje wartości.
+
+#+begin_details
+#+HTML: <summary>Rachunek i sprawdzenie piątej pary</summary>
+Nowy węzeł różni się od czterech poprzednich. W punkcie \(0\) mamy
+\(w_3(0)=-5\) i \(B_4(0)=(-2)\cdot1\cdot4\cdot(-1)=8\).
+Stąd \(c_4=(3-(-5))/8=1\). Otrzymujemy \(w_4=w_3+B_4\) stopnia
+dokładnie cztery. Nowy składnik znika w czterech starych węzłach.
+Cztery wcześniejsze odczyty były zatem zgodne zarówno z \(w_3\),
+jak i z \(w_4\), chociaż oba dają różne wartości w punkcie \(0\).
+
+#+NAME: interpolacja-kod-nowy-wezel
+#+begin_src julia
+x5, y5 = vcat(x, 0), vcat(y, 3)
+c5 = wspolczynniki_newtona(x5, y5)
+@assert c5 == [19, 6, 2, 1, 1]
+@assert [wartosc_newtona(x5, c5, t) for t in x5] == y5
+#+end_src
+#+end_details
+
+#+attr_html: :id interpolacja-zrodla
+#+begin_details
+#+HTML: <summary>Źródło wspólnego przykładu</summary>
+Dane, kolejność węzłów i funkcja kontrolna pochodzą z
+[[https://is.umk.pl/~pierzcham/numerical/][M. Pierzchalski, /Analiza numeryczna/, §5.1]]. Przykład wykorzystaliśmy
+we wszystkich trzech bazach. Dane z piątym odczytem służą osobnemu ćwiczeniu.
+#+end_details
+
+#+attr_html: :id interpolacja-stopka
+#+begin_stopka
+Metody numeryczne · Model matematyczny → metoda obliczeniowa → program
+#+end_stopka
+
+
 * Dodatek: arytmetyka komputerowa — pogłębienie
 :PROPERTIES:
 :CUSTOM_ID: dodatek-arytmetyka

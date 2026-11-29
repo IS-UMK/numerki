@@ -73,6 +73,10 @@ Od modelu matematycznego do metody obliczeniowej i programu.
 <span class="chapter-card-title">Układy równań liniowych: metody iteracyjne</span>
 <span class="chapter-card-description">Od konstrukcji metod Jacobiego i Gaussa–Seidla do zbieżności i analizy błędu.</span>
 <span class="chapter-card-arrow" aria-hidden="true">→</span></a></li>
+<li class="chapter-card"><a class="chapter-card-link" href="#reprezentacja-funkcji"><span class="chapter-card-number">08</span>
+<span class="chapter-card-title">Reprezentacja funkcji</span>
+<span class="chapter-card-description">Jeden wielomian interpolacyjny w trzech bazach. Od tabeli wartości do obliczenia wartości między węzłami.</span>
+<span class="chapter-card-arrow" aria-hidden="true">→</span></a></li>
 <li class="chapter-card chapter-card-unnumbered"><a class="chapter-card-link" href="#dodatek-arytmetyka"><span class="chapter-card-title">Dodatek: arytmetyka komputerowa — pogłębienie</span>
 <span class="chapter-card-arrow" aria-hidden="true">→</span></a></li>
 </ul>
@@ -6584,6 +6588,558 @@ Gaussa–Seidla zacznie używać nowych wartości.
 Metody numeryczne · Model matematyczny → metoda obliczeniowa → program
 </p>
 
+</div>
+</div>
+</section>
+</section>
+<section id="outline-container-reprezentacja-funkcji" class="outline-2 book-chapter chapter-liniowe chapter-interpolacja">
+<h2 id="reprezentacja-funkcji"><span class="section-number-2">8.</span> Reprezentacja funkcji</h2>
+<div class="outline-text-2" id="text-reprezentacja-funkcji">
+<p class="lead">
+Znamy wartości funkcji w czterech punktach. Jak na ich podstawie
+wyznaczyć wartość wielomianu między tymi punktami?
+</p>
+</div>
+<section id="outline-container-interpolacja-wielomianowa" class="outline-3">
+<h3 id="interpolacja-wielomianowa"><span class="section-number-3">8.1.</span> Interpolacja wielomianowa</h3>
+<div class="outline-text-3" id="text-interpolacja-wielomianowa">
+<p>
+W tabeli zapisano cztery pary <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x_i,y_i)</annotation></semantics></math>. Chcemy odczytać z niej,
+jaką wartość w <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x=0</annotation></semantics></math> przyjmie wielomian stopnia co najwyżej trzy
+przechodzący przez wszystkie cztery punkty.
+</p>
+
+<table>
+
+
+<colgroup>
+<col  class="org-left">
+
+<col  class="org-right">
+
+<col  class="org-right">
+
+<col  class="org-right">
+
+<col  class="org-right">
+</colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math></th>
+<th scope="col" class="org-right">0</th>
+<th scope="col" class="org-right">1</th>
+<th scope="col" class="org-right">2</th>
+<th scope="col" class="org-right">3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="org-left"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>i</mi></msub><annotation encoding="application/x-tex">x_i</annotation></semantics></math></td>
+<td class="org-right">2</td>
+<td class="org-right">-1</td>
+<td class="org-right">-4</td>
+<td class="org-right">1</td>
+</tr>
+
+<tr>
+<td class="org-left"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>i</mi></msub><annotation encoding="application/x-tex">y_i</annotation></semantics></math></td>
+<td class="org-right">19</td>
+<td class="org-right">1</td>
+<td class="org-right">19</td>
+<td class="org-right">-1</td>
+</tr>
+</tbody>
+</table>
+
+<p>
+Liczby <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>i</mi></msub><annotation encoding="application/x-tex">x_i</annotation></semantics></math> nazywamy <strong>węzłami interpolacji</strong>. Dla <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n+1</annotation></semantics></math> węzłów
+szukamy wielomianu <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mi>n</mi></msub><annotation encoding="application/x-tex">w_n</annotation></semantics></math> stopnia co najwyżej <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>, który spełnia
+<strong>warunki interpolacji</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>n</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>y</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">w_n(x_i)=y_i</annotation></semantics></math> dla <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>=</mo><mn>0</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">i=0,\ldots,n</annotation></semantics></math>.
+Ograniczenie stopnia ma znaczenie. Do rozwiązania można dodać dowolną
+wielokrotność <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>⋯</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><msub><mi>x</mi><mi>n</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(x-x_0)\cdots(x-x_n)</annotation></semantics></math> i nadal zachować wartości w tabeli.
+</p>
+</div>
+<div id="outline-container-interpolacja-postac-potegowa" class="outline-4">
+<h4 id="interpolacja-postac-potegowa"><span class="section-number-4">8.1.1.</span> Wielomian interpolacyjny w postaci potęgowej</h4>
+<div class="outline-text-4" id="text-interpolacja-postac-potegowa">
+<p>
+<strong>Jak przejść od danych do współczynników?</strong> Zapiszmy
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mn>3</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>a</mi><mn>0</mn></msub><mo>+</mo><msub><mi>a</mi><mn>1</mn></msub><mi>x</mi><mo>+</mo><msub><mi>a</mi><mn>2</mn></msub><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msub><mi>a</mi><mn>3</mn></msub><msup><mi>x</mi><mn>3</mn></msup></mrow><annotation encoding="application/x-tex">w_3(x)=a_0+a_1x+a_2x^2+a_3x^3</annotation></semantics></math>. Pierwsza para daje równanie
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mn>0</mn></msub><mo>+</mo><mn>2</mn><msub><mi>a</mi><mn>1</mn></msub><mo>+</mo><mn>4</mn><msub><mi>a</mi><mn>2</mn></msub><mo>+</mo><mn>8</mn><msub><mi>a</mi><mn>3</mn></msub><mo>=</mo><mn>19</mn></mrow><annotation encoding="application/x-tex">a_0+2a_1+4a_2+8a_3=19</annotation></semantics></math>. Każda następna dostarcza jeszcze jednego
+równania. Otrzymujemy znany z poprzednich rozdziałów problem liniowy
+</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>4</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>8</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>4</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>16</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>64</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>a</mi><mn>0</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>a</mi><mn>1</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>a</mi><mn>2</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>a</mi><mn>3</mn></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>19</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>19</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\begin{pmatrix}
+1&amp;2&amp;4&amp;8\\1&amp;-1&amp;1&amp;-1\\1&amp;-4&amp;16&amp;-64\\1&amp;1&amp;1&amp;1
+\end{pmatrix}
+\begin{pmatrix}a_0\\a_1\\a_2\\a_3\end{pmatrix}
+=\begin{pmatrix}19\\1\\19\\-1\end{pmatrix}.</annotation></semantics></math>
+<p>
+Ogólnie szukamy <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>n</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msubsup><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><mi>n</mi></msubsup><msub><mi>a</mi><mi>k</mi></msub><msup><mi>x</mi><mi>k</mi></msup></mrow><annotation encoding="application/x-tex">w_n(x)=\sum_{k=0}^{n}a_k x^k</annotation></semantics></math>. Wiersz macierzy ma postać <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><mi>…</mi><mo>,</mo><msubsup><mi>x</mi><mi>i</mi><mi>n</mi></msubsup><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(1,x_i,\ldots,x_i^n)</annotation></semantics></math>.
+Tak zbudowaną macierz <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math> nazywamy <strong>macierzą Vandermonde’a</strong>.
+Przy powtórzeniu węzła dwa wiersze byłyby jednakowe. Co zapewnia
+rozwiązywalność układu <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mi>a</mi><mo>=</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">Va=y</annotation></semantics></math>, gdy węzły są parami różne?
+</p>
+
+<div data-tytul="Twierdzenie · istnienie i jednoznaczność" class="twierdzenie">
+<p>
+<strong>Twierdzenie.</strong> Dla <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n+1</annotation></semantics></math> parami różnych węzłów rzeczywistych
+i dowolnych wartości rzeczywistych <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mn>0</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>y</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">y_0,\ldots,y_n</annotation></semantics></math> istnieje
+dokładnie jeden wielomian stopnia co najwyżej <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> spełniający
+wszystkie warunki interpolacji.
+</p>
+
+</div>
+
+<details>
+<summary>Dowód przez układ jednorodny</summary>
+<p>
+Załóżmy, że <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mi>a</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">Va=0</annotation></semantics></math>. Wielomian <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>a</mi><mn>0</mn></msub><mo>+</mo><msub><mi>a</mi><mn>1</mn></msub><mi>x</mi><mo>+</mo><mi>⋯</mi><mo>+</mo><msub><mi>a</mi><mi>n</mi></msub><msup><mi>x</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">q(x)=a_0+a_1x+\cdots+a_nx^n</annotation></semantics></math>
+zeruje się wtedy w <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n+1</annotation></semantics></math> różnych punktach. Niezerowy wielomian stopnia
+co najwyżej <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> ma najwyżej <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> różnych pierwiastków. Stąd <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+jest zerowy i wszystkie <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>k</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">a_k=0</annotation></semantics></math>. Kwadratowa macierz <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math> ma zatem
+trywialne jądro, więc jest odwracalna. Dla każdej prawej strony <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>
+otrzymujemy dokładnie jeden wektor współczynników.
+Adaptacja dowodu 1 w <a href="https://www.math.utah.edu/~tan/Numerics/Math%206620%20-%20Analysis%20of%20Numerical%20Methods%20II.pdf#page=22">C. H. Tan, <i>Analysis of Numerical Methods II</i>, §2.1, tw. 2.1.1</a>.
+</p>
+</details>
+
+<p>
+<strong>Co przewidujemy dla tabeli?</strong> Węzły <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>,</mo><mi>−</mi><mn>1</mn><mo>,</mo><mi>−</mi><mn>4</mn><mo>,</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2,-1,-4,1</annotation></semantics></math> są parami różne.
+Możemy więc zidentyfikować rozwiązanie, sprawdzając jeden wielomian.
+Dane otrzymano z <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>x</mi><mn>3</mn></msup><mo>+</mo><mn>5</mn><msup><mi>x</mi><mn>2</mn></msup><mo>−</mo><mn>2</mn><mi>x</mi><mo>−</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">f(x)=x^3+5x^2-2x-5</annotation></semantics></math>. Podstawienie kolejnych węzłów
+daje <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>19</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>19</mn><mo>,</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">19,1,19,-1</annotation></semantics></math>. Ponieważ <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math> ma stopień trzy, twierdzenie daje
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mn>3</mn></msub><mo>=</mo><mi>f</mi></mrow><annotation encoding="application/x-tex">w_3=f</annotation></semantics></math>. Przewidujemy zatem <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>5</mn><mo>,</mo><mi>−</mi><mn>2</mn><mo>,</mo><mn>5</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">a=(-5,-2,5,1)^T</annotation></semantics></math> i <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mn>3</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mn>5</mn></mrow><annotation encoding="application/x-tex">w_3(0)=-5</annotation></semantics></math>.
+</p>
+
+<p>
+<strong>Sprawdzenie w Julii.</strong> Wprowadźmy tylko dane z tabeli. Operator <code>\</code>
+rozwiązuje układ, a <code>evalpoly</code> oblicza wartość z otrzymanych
+współczynników schematem Hornera, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mn>0</mn></msub><mo>+</mo><mi>x</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>a</mi><mn>1</mn></msub><mo>+</mo><mi>x</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>a</mi><mn>2</mn></msub><mo>+</mo><mi>x</mi><msub><mi>a</mi><mn>3</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">a_0+x(a_1+x(a_2+xa_3))</annotation></semantics></math>.
+W kolejnych fragmentach korzystamy z tych samych wektorów. Dla tego
+małego przykładu wybieramy liczby wymierne, by wykonać rachunek dokładnie.
+</p>
+
+<div class="org-src-container">
+<pre class="src src-julia" id="interpolacja-kod-potegowa">using LinearAlgebra
+
+x = Rational{Int}[2, -1, -4, 1]
+y = Rational{Int}[19, 1, 19, -1]
+V = [t^k for t in x, k in 0:(length(x)-1)]
+a = V \ y
+@assert a == [-5, -2, 5, 1]
+@assert V * a == y
+@assert evalpoly(0, a) == -5
+</pre>
+</div>
+
+<p>
+W punkcie <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math> pozostaje wyłącznie wyraz wolny <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mn>0</mn></msub><annotation encoding="application/x-tex">a_0</annotation></semantics></math>. Dlatego
+rozwiązanie układu daje od razu szukaną wartość. Dla danych pochodzących
+z nieznanej funkcji samo sprawdzenie <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mi>a</mi><mo>=</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">Va=y</annotation></semantics></math> mówi o zgodności w węzłach.
+Tutaj zgodność z <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math> także między węzłami wynika z dodatkowej wiedzy
+o stopniu <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math>.
+</p>
+
+<details>
+<summary>Co się stanie, gdy powtórzymy węzeł?</summary>
+<p>
+Zastąpmy ostatnią parę <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mi>−</mi><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(1,-1)</annotation></semantics></math> parą <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>,</mo><mi>−</mi><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(2,-1)</annotation></semantics></math>. W tabeli był już
+odczyt <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>19</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(2,19)</annotation></semantics></math>. Dwa identyczne wiersze macierzy wymagałyby teraz
+jednocześnie <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>19</mn></mrow><annotation encoding="application/x-tex">w(2)=19</annotation></semantics></math> i <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">w(2)=-1</annotation></semantics></math>. Ten układ jest sprzeczny.
+</p>
+</details>
+</div>
+</div>
+<div id="outline-container-interpolacja-lagrange" class="outline-4">
+<h4 id="interpolacja-lagrange"><span class="section-number-4">8.1.2.</span> Wielomian interpolacyjny Lagrange’a</h4>
+<div class="outline-text-4" id="text-interpolacja-lagrange">
+<p>
+<strong>Czy wartości z tabeli mogą być od razu współczynnikami?</strong> Szukamy
+wielomianu <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mo>ℓ</mo><mn>0</mn></msub><annotation encoding="application/x-tex">\ell_0</annotation></semantics></math>, który wybiera pierwszy odczyt. Ma przyjmować
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math> w węzłach <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn><mo>,</mo><mi>−</mi><mn>4</mn><mo>,</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">-1,-4,1</annotation></semantics></math>, więc bierzemy iloczyn
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>+</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(x+1)(x+4)(x-1)</annotation></semantics></math>. W węźle <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2</mn><annotation encoding="application/x-tex">2</annotation></semantics></math> ten iloczyn wynosi <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>18</mn><annotation encoding="application/x-tex">18</annotation></semantics></math>.
+Po podzieleniu przez <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>18</mn><annotation encoding="application/x-tex">18</annotation></semantics></math> otrzymujemy <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>ℓ</mo><mn>0</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\ell_0(2)=1</annotation></semantics></math>.
+</p>
+
+<p>
+Zastosujmy ten sam pomysł do dowolnego węzła <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>i</mi></msub><annotation encoding="application/x-tex">x_i</annotation></semantics></math>. Dla <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mo>≠</mo><mi>i</mi></mrow><annotation encoding="application/x-tex">j\ne i</annotation></semantics></math>
+mamy <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mi>x</mi><mi>j</mi></msub><mo>≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x_i-x_j\ne0</annotation></semantics></math>, więc możemy zdefiniować
+</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>ℓ</mo><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munder><mo>∏</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mrow><mn>0</mn><mo>≤</mo><mi>j</mi><mo>≤</mo><mi>n</mi></mrow></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mrow><mi>j</mi><mo>≠</mo><mi>i</mi></mrow></mtd></mtr></mtable></munder><mfrac><mrow><mi>x</mi><mo>−</mo><msub><mi>x</mi><mi>j</mi></msub></mrow><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mi>x</mi><mi>j</mi></msub></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\ell_i(x)=\prod_{\substack{0\leq j\leq n\\ j\ne i}}
+              \frac{x-x_j}{x_i-x_j}.</annotation></semantics></math>
+<p>
+W punkcie <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>i</mi></msub><annotation encoding="application/x-tex">x_i</annotation></semantics></math> każdy czynnik jest równy jeden. W innym węźle
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math> czynnik z <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mo>=</mo><mi>k</mi></mrow><annotation encoding="application/x-tex">j=k</annotation></semantics></math> znika. Macierz wartości <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>ℓ</mo><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\ell_i(x_k)</annotation></semantics></math>
+jest więc jednostkowa. Równe odczyty <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mn>0</mn></msub><mo>=</mo><msub><mi>y</mi><mn>2</mn></msub><mo>=</mo><mn>19</mn></mrow><annotation encoding="application/x-tex">y_0=y_2=19</annotation></semantics></math> nie przeszkadzają
+w konstrukcji, bo w mianownikach występują różnice węzłów.
+</p>
+
+<div data-tytul="Twierdzenie · wzór Lagrange’a" class="twierdzenie">
+<p>
+<strong>Twierdzenie.</strong> Dla parami różnych węzłów jedyny wielomian interpolacyjny
+stopnia co najwyżej <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> można zapisać w postaci
+</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>n</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><mi>n</mi></munderover><msub><mi>y</mi><mi>i</mi></msub><msub><mo>ℓ</mo><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">w_n(x)=\sum_{i=0}^{n}y_i\ell_i(x).</annotation></semantics></math>
+
+</div>
+
+<details>
+<summary>Dowód przez wartości w węzłach</summary>
+<p>
+Każdy składnik ma stopień co najwyżej <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>. Po podstawieniu <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math>
+w sumie zostaje tylko <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>k</mi></msub><msub><mo>ℓ</mo><mi>k</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>y</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">y_k\ell_k(x_k)=y_k</annotation></semantics></math>, więc suma spełnia
+wszystkie warunki interpolacji. Jej jednoznaczność wynika z twierdzenia
+dla <a href="#interpolacja-postac-potegowa">postaci potęgowej</a>.
+Adaptacja konstrukcji z <a href="https://www.damtp.cam.ac.uk/user/hf323/L18-IB-NA/Lect01.pdf">H. Fawzi, <i>Numerical Analysis</i>, wykład 1, §1.1, s. 1–2</a>.
+</p>
+</details>
+
+<p>
+<strong>Przewidywanie.</strong> W punkcie <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math> pierwszy wielomian bazowy ma wartość
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>ℓ</mo><mn>0</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>⋅</mo><mn>4</mn><mo>⋅</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>18</mn><mo>=</mo><mi>−</mi><mn>2</mn><mi>/</mi><mn>9</mn></mrow><annotation encoding="application/x-tex">\ell_0(0)=(1\cdot4\cdot(-1))/18=-2/9</annotation></semantics></math>. Podobnie otrzymujemy <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>ℓ</mo><mn>1</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>4</mn><mi>/</mi><mn>9</mn></mrow><annotation encoding="application/x-tex">\ell_1(0)=4/9</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>ℓ</mo><mn>2</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mn>1</mn><mi>/</mi><mn>45</mn></mrow><annotation encoding="application/x-tex">\ell_2(0)=-1/45</annotation></semantics></math> oraz <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>ℓ</mo><mn>3</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>4</mn><mi>/</mi><mn>5</mn></mrow><annotation encoding="application/x-tex">\ell_3(0)=4/5</annotation></semantics></math>. Twierdzenie pozwala
+użyć tych czterech liczb jako wag. Po zsumowaniu wkładów powinniśmy
+otrzymać <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>19</mn><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>2</mn><mi>/</mi><mn>9</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>4</mn><mi>/</mi><mn>9</mn><mo>+</mo><mn>19</mn><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>1</mn><mi>/</mi><mn>45</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mn>4</mn><mi>/</mi><mn>5</mn><mo>=</mo><mi>−</mi><mn>5</mn></mrow><annotation encoding="application/x-tex">19(-2/9)+4/9+19(-1/45)-4/5=-5</annotation></semantics></math>.
+</p>
+
+<p>
+<strong>Sprawdzenie w Julii.</strong> Dla każdego odczytu obliczamy wagę w punkcie
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math> i dodajemy jego wkład do sumy.
+</p>
+
+<div class="org-src-container">
+<pre class="src src-julia" id="interpolacja-kod-lagrange">function lagrange(x, y, t)
+    suma = zero(eltype(y))
+    for i in eachindex(x)
+        waga = one(eltype(x))
+        for j in eachindex(x)
+            if j != i
+                waga *= (t - x[j]) / (x[i] - x[j])
+            end
+        end
+        suma += y[i] * waga
+    end
+    return suma
+end
+
+@assert [lagrange(x, y, t) for t in x] == y
+@assert lagrange(x, y, 0) == -5
+</pre>
+</div>
+
+<p>
+W węźle do sumy wnosi wkład tylko jeden odczyt. Między węzłami może
+ich być kilka, także z ujemnymi wagami, jak dla <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">t=0</annotation></semantics></math>. Jeśli na tej
+samej siatce zmierzymy inną wielkość, możemy ponownie użyć tych samych wag
+dla tego samego <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>. Zależą one wyłącznie od <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math> i węzłów.
+</p>
+
+<details>
+<summary>Jak zmiana jednego odczytu wpłynie na wynik?</summary>
+<p>
+Zachowajmy węzły i zmieńmy tylko pierwszy odczyt z <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>19</mn><annotation encoding="application/x-tex">19</annotation></semantics></math> na <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>28</mn><annotation encoding="application/x-tex">28</annotation></semantics></math>.
+Nowy wielomian różni się od poprzedniego o <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9</mn><msub><mo>ℓ</mo><mn>0</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">9\ell_0(x)</annotation></semantics></math>. Ponieważ
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>ℓ</mo><mn>0</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mn>2</mn><mi>/</mi><mn>9</mn></mrow><annotation encoding="application/x-tex">\ell_0(0)=-2/9</annotation></semantics></math>, wynik w punkcie <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math> zmniejszy się o <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2</mn><annotation encoding="application/x-tex">2</annotation></semantics></math>,
+z <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>5</mn></mrow><annotation encoding="application/x-tex">-5</annotation></semantics></math> do <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>7</mn></mrow><annotation encoding="application/x-tex">-7</annotation></semantics></math>. Sprawdź to, podając zmieniony wektor wartości
+jako drugi argument funkcji <code>lagrange</code>.
+</p>
+</details>
+</div>
+</div>
+<div id="outline-container-interpolacja-newton" class="outline-4">
+<h4 id="interpolacja-newton"><span class="section-number-4">8.1.3.</span> Wielomian interpolacyjny Newtona</h4>
+<div class="outline-text-4" id="text-interpolacja-newton">
+<p>
+<strong>Jak dodać nowy węzeł i zachować wcześniejsze obliczenia?</strong> Zacznijmy
+od <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mn>0</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>19</mn></mrow><annotation encoding="application/x-tex">w_0(x)=19</annotation></semantics></math>. Aby przejść także przez <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(-1,1)</annotation></semantics></math>, dodajmy składnik
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mn>1</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">c_1(x-2)</annotation></semantics></math>. W pierwszym węźle składnik znika, a w drugim ma zmienić
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>19</mn><annotation encoding="application/x-tex">19</annotation></semantics></math> na <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>. Stąd <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mn>1</mn></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mn>19</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>1</mn><mo>−</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">c_1=(1-19)/(-1-2)=6</annotation></semantics></math>. Kolejne poprawki
+muszą znikać we wszystkich dotychczasowych węzłach. Wybierzmy zatem <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mn>0</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">B_0(x)=1</annotation></semantics></math>,
+a dla <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>≥</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k\geq1</annotation></semantics></math> zbudujmy bazę i poprawkę według reguły
+</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><msub><mi>B</mi><mi>k</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><munderover><mo>∏</mo><mrow><mi>j</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></munderover><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><msub><mi>x</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><msub><mi>w</mi><mi>k</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><msub><mi>w</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msub><mi>c</mi><mi>k</mi></msub><msub><mi>B</mi><mi>k</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+B_k(x)&amp;=\prod_{j=0}^{k-1}(x-x_j),\\
+w_k(x)&amp;=w_{k-1}(x)+c_k B_k(x).
+\end{aligned}</annotation></semantics></math>
+<p>
+W nowym węźle potrzebujemy <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>k</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>y</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">w_k(x_k)=y_k</annotation></semantics></math>, więc
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>k</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>k</mi></msub><mo>−</mo><msub><mi>w</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><msub><mi>B</mi><mi>k</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">c_k=(y_k-w_{k-1}(x_k))/B_k(x_k)</annotation></semantics></math>.
+Przy parami różnych węzłach mianownik jest niezerowy.
+Dla <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>&lt;</mo><mi>k</mi></mrow><annotation encoding="application/x-tex">i&lt;k</annotation></semantics></math> mamy <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>k</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">B_k(x_i)=0</annotation></semantics></math>. Dlatego macierz o elementach
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>k</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">B_k(x_i)</annotation></semantics></math>, z wierszami numerowanymi przez <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>, jest dolnotrójkątna.
+</p>
+
+<p>
+Jak obliczyć wszystkie <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mi>k</mi></msub><annotation encoding="application/x-tex">c_k</annotation></semantics></math> bez rozwijania kolejnych wielomianów?
+Zapisujemy dane jako <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><msub><mi>y</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">f[x_i]=y_i</annotation></semantics></math>. <strong>Iloraz różnicowy</strong> pierwszego rzędu
+jest nachyleniem siecznej. Na przykład <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">[</mo><mn>2</mn><mo>,</mo><mi>−</mi><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">f[2,-1]=6</annotation></semantics></math>.
+Ilorazy wyższych rzędów obliczamy z dwóch sąsiednich ilorazów
+poprzedniego rzędu. Ich różnicę dzielimy przez różnicę skrajnych węzłów.
+</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>x</mi><mrow><mi>i</mi><mo>+</mo><mi>r</mi></mrow></msub><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mfrac><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>x</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>x</mi><mrow><mi>i</mi><mo>+</mo><mi>r</mi></mrow></msub><mo stretchy="true" form="postfix">]</mo></mrow><mo>−</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>x</mi><mrow><mi>i</mi><mo>+</mo><mi>r</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="true" form="postfix">]</mo></mrow></mrow><mrow><msub><mi>x</mi><mrow><mi>i</mi><mo>+</mo><mi>r</mi></mrow></msub><mo>−</mo><msub><mi>x</mi><mi>i</mi></msub></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>r</mi><mo>≥</mo><mn>1</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">f[x_i,\ldots,x_{i+r}]=
+\frac{f[x_{i+1},\ldots,x_{i+r}]-f[x_i,\ldots,x_{i+r-1}]}{x_{i+r}-x_i},
+\qquad r\geq1.</annotation></semantics></math>
+
+<div data-tytul="Twierdzenie · współczynniki w bazie Newtona" class="twierdzenie">
+<p>
+<strong>Twierdzenie.</strong> Dla parami różnych węzłów współczynniki wielomianu
+w bazie Newtona spełniają <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>k</mi></msub><mo>=</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>x</mi><mn>0</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">c_k=f[x_0,\ldots,x_k]</annotation></semantics></math>. Wobec tego
+</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>n</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><mi>n</mi></munderover><mi>f</mi><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>x</mi><mn>0</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">]</mo></mrow><msub><mi>B</mi><mi>k</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">w_n(x)=\sum_{k=0}^{n}f[x_0,\ldots,x_k] B_k(x).</annotation></semantics></math>
+
+</div>
+
+<details>
+<summary>Dlaczego rekurencja daje współczynniki Newtona?</summary>
+<p>
+Oznaczmy przez <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mrow><mi>i</mi><mo>,</mo><mi>r</mi></mrow></msub><annotation encoding="application/x-tex">p_{i,r}</annotation></semantics></math> interpolant stopnia co najwyżej <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math> na
+węzłach <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>x</mi><mrow><mi>i</mi><mo>+</mo><mi>r</mi></mrow></msub></mrow><annotation encoding="application/x-tex">x_i,\ldots,x_{i+r}</annotation></semantics></math>, a przez <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mrow><mi>i</mi><mo>,</mo><mi>r</mi></mrow></msub><annotation encoding="application/x-tex">d_{i,r}</annotation></semantics></math> jego współczynnik
+przy <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>x</mi><mi>r</mi></msup><annotation encoding="application/x-tex">x^r</annotation></semantics></math>. Mamy <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mrow><mi>i</mi><mo>,</mo><mn>0</mn></mrow></msub><mo>=</mo><msub><mi>y</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">d_{i,0}=y_i</annotation></semantics></math>. Dla <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>≥</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">r\geq1</annotation></semantics></math> zachodzi
+</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi>i</mi><mo>,</mo><mi>r</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>p</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn><mo>,</mo><mi>r</mi><mo>−</mo><mn>1</mn></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><msub><mi>x</mi><mrow><mi>i</mi><mo>+</mo><mi>r</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>p</mi><mrow><mi>i</mi><mo>,</mo><mi>r</mi><mo>−</mo><mn>1</mn></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><msub><mi>x</mi><mrow><mi>i</mi><mo>+</mo><mi>r</mi></mrow></msub><mo>−</mo><msub><mi>x</mi><mi>i</mi></msub></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">p_{i,r}(x)=
+\frac{(x-x_i)p_{i+1,r-1}(x)-(x-x_{i+r})p_{i,r-1}(x)}{x_{i+r}-x_i}.</annotation></semantics></math>
+<p>
+Po prawej stoi wielomian stopnia co najwyżej <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>. W każdym skrajnym
+węźle jeden składnik znika, a drugi po podzieleniu daje właściwy odczyt.
+W każdym wewnętrznym węźle oba krótsze interpolanty mają tę samą wartość
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>j</mi></msub><annotation encoding="application/x-tex">y_j</annotation></semantics></math>, więc licznik wynosi <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mrow><mi>i</mi><mo>+</mo><mi>r</mi></mrow></msub><mo>−</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>y</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">(x_{i+r}-x_i)y_j</annotation></semantics></math>. Jednoznaczność
+interpolacji uzasadnia równość wielomianów.
+</p>
+
+<p>
+Porównanie współczynników przy <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>x</mi><mi>r</mi></msup><annotation encoding="application/x-tex">x^r</annotation></semantics></math> daje
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mrow><mi>i</mi><mo>,</mo><mi>r</mi></mrow></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>d</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn><mo>,</mo><mi>r</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>d</mi><mrow><mi>i</mi><mo>,</mo><mi>r</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mrow><mi>i</mi><mo>+</mo><mi>r</mi></mrow></msub><mo>−</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">d_{i,r}=(d_{i+1,r-1}-d_{i,r-1})/(x_{i+r}-x_i)</annotation></semantics></math>.
+To ta sama wartość początkowa i ta sama rekurencja co dla ilorazów
+różnicowych, więc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mrow><mi>i</mi><mo>,</mo><mi>r</mi></mrow></msub><mo>=</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>x</mi><mrow><mi>i</mi><mo>+</mo><mi>r</mi></mrow></msub><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">d_{i,r}=f[x_i,\ldots,x_{i+r}]</annotation></semantics></math>.
+W konstrukcji <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>k</mi></msub><mo>=</mo><msub><mi>w</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>c</mi><mi>k</mi></msub><msub><mi>B</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">w_k=w_{k-1}+c_k B_k</annotation></semantics></math> jedynie <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mi>k</mi></msub><annotation encoding="application/x-tex">B_k</annotation></semantics></math> wnosi potęgę
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>x</mi><mi>k</mi></msup><annotation encoding="application/x-tex">x^k</annotation></semantics></math>, ze współczynnikiem jeden. Zatem <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>k</mi></msub><mo>=</mo><msub><mi>d</mi><mrow><mn>0</mn><mo>,</mo><mi>k</mi></mrow></msub></mrow><annotation encoding="application/x-tex">c_k=d_{0,k}</annotation></semantics></math> dla <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>≥</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k\geq1</annotation></semantics></math>,
+a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mn>0</mn></msub><mo>=</mo><msub><mi>y</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">c_0=y_0</annotation></semantics></math>. Adaptacja dowodu z <a href="https://gustavdelius.github.io/NumericalAnalysis2018-23/chapter06.html">G. W. Delius, <i>Numerical Analysis</i>, §6.1.2, tw. 6.4</a>.
+</p>
+</details>
+
+<p>
+<strong>Przewidywanie.</strong> Zachowajmy kolejność węzłów z tabeli. Wszystkie są
+różne, więc możemy wypełniać kolumny od lewej do prawej.
+Na przykład pierwszy iloraz drugiego rzędu wynosi <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>6</mn><mo>−</mo><mn>6</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>4</mn><mo>−</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">(-6-6)/(-4-2)=2</annotation></semantics></math>.
+</p>
+
+<table>
+
+
+<colgroup>
+<col  class="org-right">
+
+<col  class="org-right">
+
+<col  class="org-right">
+
+<col  class="org-right">
+
+<col  class="org-right">
+</colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-right"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>i</mi></msub><annotation encoding="application/x-tex">x_i</annotation></semantics></math></th>
+<th scope="col" class="org-right"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>i</mi></msub><annotation encoding="application/x-tex">y_i</annotation></semantics></math></th>
+<th scope="col" class="org-right">Rząd 1</th>
+<th scope="col" class="org-right">Rząd 2</th>
+<th scope="col" class="org-right">Rząd 3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="org-right">2</td>
+<td class="org-right">19</td>
+<td class="org-right">6</td>
+<td class="org-right">2</td>
+<td class="org-right">1</td>
+</tr>
+
+<tr>
+<td class="org-right">-1</td>
+<td class="org-right">1</td>
+<td class="org-right">-6</td>
+<td class="org-right">1</td>
+<td class="org-right">&#xa0;</td>
+</tr>
+
+<tr>
+<td class="org-right">-4</td>
+<td class="org-right">19</td>
+<td class="org-right">-4</td>
+<td class="org-right">&#xa0;</td>
+<td class="org-right">&#xa0;</td>
+</tr>
+
+<tr>
+<td class="org-right">1</td>
+<td class="org-right">-1</td>
+<td class="org-right">&#xa0;</td>
+<td class="org-right">&#xa0;</td>
+<td class="org-right">&#xa0;</td>
+</tr>
+</tbody>
+</table>
+
+<p>
+Z pierwszego wiersza odczytujemy <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>19</mn><mo>,</mo><mn>6</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">c=(19,6,2,1)</annotation></semantics></math>, skąd
+</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><msub><mi>w</mi><mn>3</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow></mrow></mtd><mtd columnalign="left" style="text-align: left"><mn>19</mn><mo>+</mo><mn>6</mn><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mi>+</mi><mn>2</mn><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mi>+</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>+</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+w_3(x)={}&amp;19+6(x-2)\\
+         &amp;+2(x-2)(x+1)\\
+         &amp;+(x-2)(x+1)(x+4).
+\end{aligned}</annotation></semantics></math>
+<p>
+Wartość w <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x=0</annotation></semantics></math> możemy obliczyć schematem zagnieżdżonym.
+Zaczynamy od ostatniego współczynnika <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>. Kolejno otrzymujemy
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>+</mo><mn>4</mn><mo>⋅</mo><mn>1</mn><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">2+4\cdot1=6</annotation></semantics></math>, następnie <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>+</mo><mn>1</mn><mo>⋅</mo><mn>6</mn><mo>=</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">6+1\cdot6=12</annotation></semantics></math> i wreszcie
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>19</mn><mo>−</mo><mn>2</mn><mo>⋅</mo><mn>12</mn><mo>=</mo><mi>−</mi><mn>5</mn></mrow><annotation encoding="application/x-tex">19-2\cdot12=-5</annotation></semantics></math>, zgodnie z przewidywaniem dla obu wcześniejszych postaci.
+</p>
+
+<p>
+<strong>Sprawdzenie w Julii.</strong> W kolumnie o indeksie <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">r+1</annotation></semantics></math> zapisujemy
+ilorazy rzędu <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>. Poniższy kod korzysta z wprowadzonych wcześniej
+danych wymiernych.
+</p>
+
+<div class="org-src-container">
+<pre class="src src-julia" id="interpolacja-kod-newton">function wspolczynniki_newtona(x, y)
+    m = length(x)
+    typ_ilorazu = typeof(y[1] / one(x[1]))
+    D = zeros(typ_ilorazu, m, m)
+    D[:, 1] = y
+    for r in 1:(m-1)
+        for i in 1:(m-r)
+            D[i, r+1] = (D[i+1, r] - D[i, r]) / (x[i+r] - x[i])
+        end
+    end
+    return D[1, :]
+end
+
+function wartosc_newtona(x, c, t)
+    wynik = c[end]
+    for k in (length(c)-1):-1:1
+        wynik = c[k] + (t - x[k]) * wynik
+    end
+    return wynik
+end
+
+c = wspolczynniki_newtona(x, y)
+@assert c == [19, 6, 2, 1]
+@assert [wartosc_newtona(x, c, t) for t in x] == y
+@assert wartosc_newtona(x, c, 0) == -5
+</pre>
+</div>
+
+<p>
+<strong>Wyjaśnienie.</strong> Przed dodaniem czwartego węzła mieliśmy
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mn>2</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>19</mn><mo>+</mo><mn>6</mn><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>2</mn><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">w_2(x)=19+6(x-2)+2(x-2)(x+1)</annotation></semantics></math>, więc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mn>2</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">w_2(1)=9</annotation></semantics></math>.
+W węźle <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math> nowy składnik <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>+</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(x-2)(x+1)(x+4)</annotation></semantics></math> daje <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>10</mn></mrow><annotation encoding="application/x-tex">-10</annotation></semantics></math>,
+a w trzech poprzednich daje zero. W ten sposób <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>9</mn><annotation encoding="application/x-tex">9</annotation></semantics></math> zmienia się
+na <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math> i wszystkie cztery warunki są spełnione. Trzy bazy prowadzą
+do różnych współczynników, ale jednoznaczność wymusza ten sam wielomian
+i tę samą wartość w każdym punkcie w arytmetyce dokładnej.
+</p>
+
+<details>
+<summary>Jak zmienia się wykres po dodaniu czwartego węzła?</summary>
+<figure id="interpolacja-newton-dopisanie-wezla">
+<svg xmlns="http://www.w3.org/2000/svg" width="510" height="287" viewBox="0 0 510 287"
+     style="max-width:100%;height:auto" role="img"
+     aria-labelledby="interpolacja-newton-wykres-tytul interpolacja-newton-wykres-opis">
+  <title id="interpolacja-newton-wykres-tytul">Wykres wielomianu Newtona przed dodaniem czwartego węzła i po jego dodaniu</title>
+  <desc id="interpolacja-newton-wykres-opis">Krzywa przerywana i krzywa ciągła przecinają się w punktach (−4, 19), (−1, 1) i (2, 19). Dla x = 1 krzywa przerywana przechodzi przez pusty znacznik o wysokości 9. Krzywa ciągła przechodzi przez nowy węzeł o wysokości −1.</desc>
+  <g font-family="system-ui,sans-serif" font-size="15" fill="#25322e">
+    <g fill="none" stroke-width="2.8">
+      <path d="M47 25h30" stroke="#855320" stroke-dasharray="7 4"/>
+      <path d="M261 25h30" stroke="#196551"/>
+    </g>
+    <text x="85" y="30">w₂ · trzy węzły</text>
+    <text x="299" y="30">w₃ · cztery węzły</text>
+    <rect x="60" y="59" width="396" height="196" fill="#faf9f5"/>
+    <g fill="none" stroke="#d6dcd6">
+      <path d="M60 73h396M60 108h396M60 143h396M60 178h396M60 248h396"/>
+      <path d="M72 59v196M134 59v196M196 59v196M258 59v196M382 59v196M444 59v196"/>
+    </g>
+    <path d="M60 213h396M320 59v196" fill="none" stroke="#8d9990"/>
+    <g text-anchor="end" fill="#505e56">
+      <text x="50" y="78">20</text><text x="50" y="113">15</text>
+      <text x="50" y="148">10</text><text x="50" y="183">5</text>
+      <text x="50" y="218">0</text><text x="50" y="253">−5</text>
+    </g>
+    <g text-anchor="middle" fill="#505e56">
+      <text x="72" y="276">−4</text><text x="134" y="276">−3</text>
+      <text x="196" y="276">−2</text><text x="258" y="276">−1</text>
+      <text x="320" y="276">0</text><text x="382" y="276">1</text>
+      <text x="444" y="276">2</text>
+    </g>
+    <text x="43" y="55" font-style="italic">y</text>
+    <text x="470" y="275" font-style="italic">x</text>
+    <g fill="none" stroke-width="2.8">
+      <path d="M72 80Q258 332 444 80" stroke="#855320" stroke-dasharray="7 4"/>
+      <path d="M72 80C196 -4 320 500 444 80" stroke="#196551"/>
+    </g>
+    <g fill="#25322e" stroke="#faf9f5" stroke-width="1.3">
+      <circle cx="72" cy="80" r="4.6"/><circle cx="258" cy="206" r="4.6"/>
+      <circle cx="444" cy="80" r="4.6"/>
+    </g>
+    <circle cx="382" cy="150" r="4.7" fill="#faf9f5" stroke="#855320" stroke-width="2.5"/>
+    <circle cx="382" cy="220" r="4.7" fill="#196551" stroke="#faf9f5" stroke-width="1.3"/>
+    <text x="374" y="142" text-anchor="end" fill="#744719">w₂(1) = 9</text>
+    <text x="391" y="238" fill="#175644">w₃(1) = −1</text>
+  </g>
+</svg>
+<figcaption>
+<p>
+W punkcie <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">x=1</annotation></semantics></math> poprawka obniża wartość wielomianu o <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>10</mn><annotation encoding="application/x-tex">10</annotation></semantics></math>.
+W trzech dotychczasowych węzłach poprawka jest równa zeru.
+</p>
+</figcaption></figure>
+</details>
+
+<p>
+<strong>Nowe dane. Wróć do założeń.</strong> Inna funkcja daje te same cztery odczyty,
+a dodatkowo znamy jej wartość <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>3</mn><annotation encoding="application/x-tex">3</annotation></semantics></math> w punkcie <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>. Do tabeli
+dołączmy więc parę <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0,3)</annotation></semantics></math>. Sprawdź, czy węzły pozostają parami różne.
+Jakiego stopnia potrzeba teraz? Przed uruchomieniem programu oblicz
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mn>4</mn></msub><annotation encoding="application/x-tex">c_4</annotation></semantics></math> i przewidź, które współczynniki Newtona zachowają swoje wartości.
+</p>
+
+<details>
+<summary>Rachunek i sprawdzenie piątej pary</summary>
+<p>
+Nowy węzeł różni się od czterech poprzednich. W punkcie <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math> mamy
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mn>3</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mn>5</mn></mrow><annotation encoding="application/x-tex">w_3(0)=-5</annotation></semantics></math> i <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mn>4</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>⋅</mo><mn>1</mn><mo>⋅</mo><mn>4</mn><mo>⋅</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">B_4(0)=(-2)\cdot1\cdot4\cdot(-1)=8</annotation></semantics></math>.
+Stąd <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mn>4</mn></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>3</mn><mo>−</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>5</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>8</mn><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">c_4=(3-(-5))/8=1</annotation></semantics></math>. Otrzymujemy <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mn>4</mn></msub><mo>=</mo><msub><mi>w</mi><mn>3</mn></msub><mo>+</mo><msub><mi>B</mi><mn>4</mn></msub></mrow><annotation encoding="application/x-tex">w_4=w_3+B_4</annotation></semantics></math> stopnia
+dokładnie cztery. Nowy składnik znika w czterech starych węzłach.
+Cztery wcześniejsze odczyty były zatem zgodne zarówno z <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mn>3</mn></msub><annotation encoding="application/x-tex">w_3</annotation></semantics></math>,
+jak i z <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mn>4</mn></msub><annotation encoding="application/x-tex">w_4</annotation></semantics></math>, chociaż oba dają różne wartości w punkcie <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>.
+</p>
+
+<div class="org-src-container">
+<pre class="src src-julia" id="interpolacja-kod-nowy-wezel">x5, y5 = vcat(x, 0), vcat(y, 3)
+c5 = wspolczynniki_newtona(x5, y5)
+@assert c5 == [19, 6, 2, 1, 1]
+@assert [wartosc_newtona(x5, c5, t) for t in x5] == y5
+</pre>
+</div>
+</details>
+
+<details id="interpolacja-zrodla">
+<summary>Źródło wspólnego przykładu</summary>
+<p>
+Dane, kolejność węzłów i funkcja kontrolna pochodzą z
+<a href="https://is.umk.pl/~pierzcham/numerical/">M. Pierzchalski, <i>Analiza numeryczna</i>, §5.1</a>. Przykład wykorzystaliśmy
+we wszystkich trzech bazach. Dane z piątym odczytem służą osobnemu ćwiczeniu.
+</p>
+</details>
+
+<div id="interpolacja-stopka" class="stopka">
+<p>
+Metody numeryczne · Model matematyczny → metoda obliczeniowa → program
+</p>
+
+</div>
 </div>
 </div>
 </section>

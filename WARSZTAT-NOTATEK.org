@@ -66,7 +66,7 @@ w hierarchii ustalimy przy opracowywaniu kolejnych części.
   - metoda Jacobiego — opracowana, wpis W-19;
   - metoda Gaussa–Seidla — opracowana, wpis W-19.
 - Reprezentacja funkcji:
-  - interpolacja wielomianowa;
+  - interpolacja wielomianowa — opracowana, wpis W-28;
     - wielomian interpolacyjny w postaci potęgowej;
     - wielomian interpolacyjny Lagrange’a;
     - wielomian interpolacyjny Newtona.
@@ -1054,6 +1054,22 @@ przeszły bez błędów (4 istniejące HTML, 79 odwołań; 9 próbnych HTML,
 191 odwołań). W przeglądarce sprawdzono konstrukcję, rachunek normy,
 rozwinięcia, ilustrację i nowy scenariusz. Zachowane kotwice rozdziału
 mają cele w wynikowym HTML.
+
+** Opracowanie W-28: interpolacja wielomianowa, 17 listopada 2026 r.
+
+Na polecenie autora opracowano [[file:index.org::#interpolacja-wielomianowa][interpolację wielomianową]] w rozdziale
+„Reprezentacja funkcji”. Zakres odpowiada §5.1 pierwotnych notatek.
+We wszystkich trzech postaciach wykorzystano ich przykład z czterema
+węzłami. Porównanie opiera się na tej samej wartości między węzłami
+i na sprawdzeniu wszystkich warunków interpolacji. Układ wywodu
+odpowiada Rysunkowi 1 w scenariuszu. Nowy przypadek z piątym odczytem
+wymaga ponownego sprawdzenia założeń i wyznaczenia jednej poprawki.
+
+W Julii sprawdzono współczynniki, wartości w węzłach, zgodność trzech
+postaci na siatce 49 punktów oraz przykłady ze zmienionym odczytem
+i dodanym węzłem. Eksport, lokalne odsyłacze i nawigacja przeszły
+kontrolę. W przeglądarce sprawdzono wzory, rozwinięcia i wykres
+przy szerokościach 390 i 1180 pikseli.
 
 * Wzorce do zatwierdzenia
 
