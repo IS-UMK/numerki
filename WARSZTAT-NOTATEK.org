@@ -1121,6 +1121,14 @@ w 97 punktach. W wynikowym MathML sprawdzono kolejność wzorów oraz
 sześć ilorazów różnicowych z tabeli. Eksport, odsyłacze i testy oprawy
 przeszły pomyślnie. Przeglądarka zablokowała podgląd pliku lokalnego.
 
+** Korekta W-32: nazwa metody wyznaczania rozkładu LU, 4 grudnia 2026 r.
+
+Na prośbę autora w [[file:index.org::#liniowe-rozklad-lu][notatkach]] i [[file:scenariusz-prowadzacego.org::#scenariusz-rozklad-lu][scenariuszu prowadzącego]]
+sprecyzowano nazwę metody. Rozkład \(A=LU\) opisuje szukane czynniki.
+Do ich wyznaczenia stosujemy metodę Doolittle'a z \(l_{ii}=1\),
+w omawianym przykładzie bez zamian wierszy. Po eksporcie sprawdzono
+zgodność nazwy w obu dokumentach HTML oraz zachowanie kotwic i kodu.
+
 * Wzorce do zatwierdzenia
 
 W sekcji o bisekcji zatwierdzono trzy opisane wyżej dopracowania.

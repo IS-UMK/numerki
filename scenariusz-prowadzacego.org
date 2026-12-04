@@ -397,9 +397,10 @@ Korzystać z [[file:index.org::#uklady-rownan-liniowych][przykładów i rachunk�
    /Tablica; rozpoznawanie struktury i kolejności obliczeń./
 
 3. *Wyodrębnić problem pośredni.*
-   Zanim rozwiążemy \(Ax=b\), szukamy \(A=LU\): czynników dolno-
-   i górnotrójkątnego. Najpierw ustalić, czego szukamy, potem zapowiedzieć
-   metodę LU (Banachiewicza), wariant Doolittle'a z \(l_{ii}=1\).
+   Przed rozwiązaniem układu \(Ax=b\) szukamy macierzy dolnotrójkątnej
+   \(L\) i górnotrójkątnej \(U\), takich że \(A=LU\). Zapowiedzieć,
+   że rozkład wyznaczymy metodą Doolittle'a bez zamian wierszy,
+   przyjmując \(l_{ii}=1\) dla każdego \(i\).
    /Formułowanie celu, rozróżnianie problemu i metody./
 
 4. *Skonstruować metodę na przykładzie.*

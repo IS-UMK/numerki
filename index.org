@@ -4001,8 +4001,11 @@ Szukamy macierzy dolnotrójkątnej \(L\) i górnotrójkątnej \(U\), takich że
 \boxed{A=LU.}
 \end{equation*}
 
-To *rozkład LU* (ang. /lower–upper/, dolno-górny). Metoda Banachiewicza
-polega na obliczeniu tych czynników. Następnie rozwiązujemy kolejno
+To *rozkład LU* (ang. /lower–upper/, dolno-górny). Wyznaczymy go
+*metodą Doolittle'a* bez zamian wierszy. W tej metodzie przyjmujemy,
+że na przekątnej macierzy \(L\) są jedynki.
+
+Po wyznaczeniu obu czynników rozwiązujemy kolejno
 \(Lz=b\) oraz \(Ux=z\), ponieważ \(Ax=L(Ux)=Lz=b\).
 
 #+attr_html: :id liniowe-details-03
@@ -4027,7 +4030,7 @@ zmienią. Ustalamy więc przekątną jednego czynnika:
 | Crouta | \(u_{ii}=1\). |
 
 Przy spełnieniu warunków podanych dalej każdy z tych wyborów ustala
-jednoznaczny rozkład. W przykładzie wybieramy wariant Doolittle'a.
+jednoznaczny rozkład.
 #+end_rozroznienie
 #+end_details
 

@@ -4683,8 +4683,13 @@ Szukamy macierzy dolnotrójkątnej <math display="inline" xmlns="http://www.w3.o
 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>A</mi><mo>=</mo><mi>L</mi><mi>U</mi><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{A=LU.}</annotation></semantics></math>
 
 <p>
-To <strong>rozkład LU</strong> (ang. <i>lower–upper</i>, dolno-górny). Metoda Banachiewicza
-polega na obliczeniu tych czynników. Następnie rozwiązujemy kolejno
+To <strong>rozkład LU</strong> (ang. <i>lower–upper</i>, dolno-górny). Wyznaczymy go
+<strong>metodą Doolittle'a</strong> bez zamian wierszy. W tej metodzie przyjmujemy,
+że na przekątnej macierzy <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math> są jedynki.
+</p>
+
+<p>
+Po wyznaczeniu obu czynników rozwiązujemy kolejno
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mi>z</mi><mo>=</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">Lz=b</annotation></semantics></math> oraz <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mi>x</mi><mo>=</mo><mi>z</mi></mrow><annotation encoding="application/x-tex">Ux=z</annotation></semantics></math>, ponieważ <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>x</mi><mo>=</mo><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>U</mi><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>L</mi><mi>z</mi><mo>=</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">Ax=L(Ux)=Lz=b</annotation></semantics></math>.
 </p>
 
@@ -4764,7 +4769,7 @@ zmienią. Ustalamy więc przekątną jednego czynnika:
 
 <p>
 Przy spełnieniu warunków podanych dalej każdy z tych wyborów ustala
-jednoznaczny rozkład. W przykładzie wybieramy wariant Doolittle'a.
+jednoznaczny rozkład.
 </p>
 
 </div>
