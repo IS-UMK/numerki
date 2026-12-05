@@ -5846,6 +5846,10 @@ O funkcji \(f\), z której pochodzą dane, tabela mówi jedynie, że
 \(f(x_i)=w_n(x_i)\) w węzłach. Jeśli także \(f\) jest wielomianem
 stopnia co najwyżej \(n\), ten sam argument daje \(f(x)=w_n(x)\) dla każdego \(x\).
 
+Funkcję przestępną \(f(x)=2^x\) możemy na przedziale \([0,2]\) jedynie
+przybliżyć wielomianem. Prosta przez punkty \((0,1)\) i \((2,4)\) daje
+w środku przedziału \(w_1(1)=(1+4)/2=2.5\), podczas gdy \(f(1)=2\).
+
 #+begin_details
 #+HTML: <summary>Dowód przez układ jednorodny</summary>
 Jeśli \(Va=0\), to wielomian \(q(x)=a_0+a_1x+\cdots+a_nx^n\) ma w każdym

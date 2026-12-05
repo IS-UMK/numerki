@@ -524,6 +524,89 @@ Korzystać z [[file:index.org::#metody-iteracyjne][przykładu i rachunków z not
     /Rysunek i tablica; interpretowanie, wyjaśnianie./
 
 
+* Rozdział 8. Reprezentacja funkcji — interpolacja wielomianowa
+:PROPERTIES:
+:CUSTOM_ID: scenariusz-interpolacja
+:END:
+
+** Kolejność prowadzenia zajęć
+
+Korzystać z [[file:index.org::#interpolacja-wielomianowa][tabeli i rachunków z notatek]].
+
+1. *Przejść od tabeli do warunków interpolacji.*
+   Pokazać tabelę. Każdej parze \((x_i,y_i)\) przypisać warunek
+   \(w_3(x_i)=y_i\), począwszy od \(w_3(2)=19\). Szukamy wielomianu
+   stopnia co najwyżej trzy, który spełnia wszystkie cztery warunki.
+   Jaką wartość przyjmie w \(x=0\)?
+   /Formułowanie problemu./
+
+2. *Wskazać ograniczenie interpolacji wielomianowej.*
+   Czy zgodność w węzłach zapewnia zgodność między nimi? Rozważyć funkcję
+   przestępną \(f(x)=2^x\). Poprowadzić prostą przez \((0,1)\) i \((2,4)\),
+   po czym porównać \(w_1(1)=2.5\) z \(f(1)=2\).
+   /Rozróżnianie zgodności w węzłach i zgodności na całym przedziale./
+
+3. *Zapisać wielomian w postaci potęgowej.*
+   Wrócić do tabeli. Do wzoru \(w_3(x)=a_0+a_1x+a_2x^2+a_3x^3\)
+   podstawiać kolejno \(2,-1,-4,1\). Z pierwszej pary otrzymać
+   \(a_0+2a_1+4a_2+8a_3=19\). Tak samo rozpisać pozostałe równania.
+   /Przekształcanie warunków interpolacji./
+
+4. *Sprowadzić zadanie do układu równań liniowych.*
+   Z każdego równania odczytać jeden wiersz macierzy Vandermonde’a \(V\).
+   Zestawić \(Va=y\) z \(Ax=b\). Niewiadomymi są teraz współczynniki
+   wielomianu. Otrzymać \(a=(-5,-2,5,1)^T\), a stąd \(w_3(0)=-5\).
+   /Wskazywanie analogii, rozwiązywanie układu./
+
+5. *Porównać dwa sposoby uzupełnienia tabeli.*
+   Dla pięciu par dopuścić stopień co najwyżej cztery. Gdy powtórzymy
+   parę \((2,19)\), dwa wiersze macierzy są jednakowe, więc \(\det V=0\).
+   Gdy dopiszemy \((0,-5)\), węzły są parami różne, więc \(\det V\ne0\).
+   Ponieważ \(w_3\) spełnia także piąty warunek, z jednoznaczności wynika
+   \(w_4=w_3\) i \(a_4=0\).
+   /Odróżnianie zerowego wyznacznika od zerowego współczynnika./
+
+6. *Przyjąć odczyty za współczynniki w postaci Lagrange’a.*
+   Dla czterech początkowych par zapisać \(w_3=19\ell_0+\ell_1+19\ell_2-\ell_3\).
+   Jak zapewnić, by w węźle \(x_k\) pozostał w sumie tylko odczyt \(y_k\)?
+   Przyjąć \(\ell_k(x_k)=1\) oraz \(\ell_i(x_k)=0\) dla \(i\ne k\).
+   /Formułowanie warunków dla wielomianów bazowych./
+
+7. *Skonstruować pierwszy wielomian bazowy i uogólnić wzór.*
+   Dla węzła \(2\) utworzyć iloczyn \((x+1)(x+4)(x-1)\), który znika
+   w pozostałych węzłach. Podzielić go przez jego wartość w \(2\), czyli \(18\).
+   Sprawdzić, że \(\ell_0\) przyjmuje kolejno wartości \(1,0,0,0\).
+   Tak samo zbudować \(\ell_i\) i uzasadnić wzór \(w_n(x)=\sum_{i=0}^n y_i\ell_i(x)\).
+   /Konstruowanie, sprawdzanie, uogólnianie./
+
+8. *Budować wielomian Newtona po jednym węźle.*
+   Zacząć od \(w_0(x)=19\). Do \(w_1(x)=19+c_1(x-2)\) podstawić
+   \(x=-1\). Z równania \(19-3c_1=1\) otrzymać \(c_1=6\).
+   Dopisać kolejno \(c_2(x-2)(x+1)\) i \(c_3(x-2)(x+1)(x+4)\).
+   Z warunków \(w_2(-4)=19\) i \(w_3(1)=-1\) wyznaczyć \(c_2=2\) i \(c_3=1\).
+   /Wyznaczanie współczynników z kolejnych warunków./
+
+9. *Uogólnić krok Newtona.*
+   Dla \(k=1,\ldots,n\) zapisać \(w_k(x)=w_{k-1}(x)+c_k(x-x_0)\cdots(x-x_{k-1})\).
+   Wyjaśnić, dlaczego poprawka znika we wszystkich wcześniejszych węzłach,
+   a warunek \(w_k(x_k)=y_k\) wyznacza \(c_k\). Z jednoznaczności wywnioskować,
+   że wszystkie trzy postaci przedstawiają ten sam wielomian.
+   /Uzasadnianie konstrukcji./
+
+10. *Porównać obie konstrukcje po dopisaniu węzła.*
+    Wskazać we wzorze Lagrange’a, że każdy \(\ell_i\) zależy od wszystkich
+    węzłów. Po dopisaniu nowego węzła zmieniają się wszystkie te wielomiany.
+    W postaci Newtona zachowujemy dotychczasowe składniki i dopisujemy jeden.
+    /Porównywanie metod./
+
+11. *Obliczyć współczynniki Newtona za pomocą ilorazów różnicowych.*
+    Jak wyznaczyć \(c_k\) bez wypisywania kolejnych wielomianów?
+    Zacząć od \(f[2,-1]=(1-19)/(-1-2)=6\). Wypełnić tabelę kolumnami.
+    Z pierwszego wiersza odczytać \(c_k=f[x_0,\ldots,x_k]\) i porównać
+    wyniki z wyznaczonymi wcześniej współczynnikami \(19,6,2,1\).
+    /Stosowanie reguły, sprawdzanie wyniku./
+
+
 * Domknięcie omawianych rozdziałów
 
 Oddzielać trzy ustalenia: *co przewiduje twierdzenie, czy spełniono jego

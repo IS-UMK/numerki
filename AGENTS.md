@@ -84,6 +84,63 @@ Nowe materiały dydaktyczne zapisuj w Org-mode. Zmieniaj źródło, a HTML
 odtwarzaj przez eksport. Zachowuj nazwy aktualnych plików, trwałe kotwice
 i działanie demonstracji. Przy przenoszeniu HTML uwzględniaj zasoby.
 
+## Zarządzanie zadaniami w projektach lokalnych
+
+### Inicjalizacja projektu
+
+Przy rozpoczęciu pracy w folderze projektu sprawdź, czy w jego katalogu
+głównym istnieją pliki `ZADANIA.md` oraz `zadania.sh`. Jeśli ich brakuje,
+utwórz je. Nie nadpisuj istniejących plików.
+
+### Rozpoczęcie i organizacja pracy
+
+- Przed przystąpieniem do realizacji każdego polecenia użytkownika przeczytaj
+  plik `ZADANIA.md`.
+- Ustal, które zadania pozostają do wykonania.
+- Jeżeli istnieją zadania niewykonane, włącz je do kolejki zadań realizowanych
+  w ramach bieżącego polecenia użytkownika, nawet jeśli jego treść nie jest
+  z nimi związana.
+- Poinformuj użytkownika o istnieniu zadań niewykonanych. Przystąp do ich
+  realizacji po uzyskaniu zgody użytkownika.
+- Ustal kolejność realizacji zadań, uwzględniając zależności między nimi oraz
+  treść bieżącego polecenia użytkownika.
+- W przypadku sprzeczności między zadaniem zapisanym w rejestrze a bieżącym
+  poleceniem użytkownika pierwszeństwo ma bieżące polecenie.
+- Jeżeli wykonanie zadania nie jest możliwe, pozostaw je w sekcji „Do
+  wykonania” i poinformuj użytkownika o przyczynie.
+
+### Rejestrowanie zadań
+
+- Podziel rejestr na dwie sekcje: „Do wykonania” oraz „Wykonane”.
+- Każde zadanie sformułowane przez użytkownika przed zapisaniem zredaguj oraz
+  popraw pod względem językowym i stylistycznym. Dąż do jasności, precyzji
+  i zwięzłości, zachowując pierwotny sens, zakres i intencję zadania.
+- Zadanie niewykonane zapisuj w formacie: `- [ ] Treść zadania`.
+- Zadanie wykonane zapisuj w formacie: `- [x] Treść zadania | ZROBIONE: YYYY-MM-DD`.
+- Datę wykonania ustalaj według lokalnej daty systemowej.
+- Zadanie oznaczaj jako wykonane dopiero po sprawdzeniu jego realizacji.
+- Zadanie wykonane przenieś do sekcji „Wykonane”.
+- Zadania wykonane zachowuj w rejestrze.
+- Zadania wykonane porządkuj według daty wykonania, od najnowszych do
+  najstarszych. W przypadku tej samej daty umieszczaj ostatnio wykonane
+  zadanie jako pierwsze.
+- Nowe zadania wynikające z ustaleń z użytkownikiem dopisuj do rejestru.
+- Aktualizuj rejestr po zakończeniu każdego zadania.
+
+### Raportowanie
+
+Utwórz wykonywalny skrypt powłoki `zadania.sh`, który:
+
+- odczytuje plik `ZADANIA.md` znajdujący się w tym samym katalogu;
+- podaje łączną liczbę zadań;
+- podaje liczbę zadań wykonanych;
+- podaje liczbę zadań pozostających do wykonania;
+- wyświetla listę zadań pozostających do wykonania.
+
+Wszystkie komunikaty skryptu formułuj w języku polskim. Skrypt nie może
+modyfikować rejestru zadań. Powinien działać niezależnie od bieżącego
+katalogu roboczego. Nadaj mu uprawnienia do wykonywania.
+
 ## Przebieg pracy i sprawdzenie
 
 1. Odczytaj `git status --short`, właściwe źródło i powiązane rozdziały.

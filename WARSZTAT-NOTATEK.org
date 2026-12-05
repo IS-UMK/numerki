@@ -1129,6 +1129,22 @@ Do ich wyznaczenia stosujemy metodę Doolittle'a z \(l_{ii}=1\),
 w omawianym przykładzie bez zamian wierszy. Po eksporcie sprawdzono
 zgodność nazwy w obu dokumentach HTML oraz zachowanie kotwic i kodu.
 
+** Uzupełnienie W-33 — przebieg zajęć i ograniczenie interpolacji, 5 grudnia 2026 r.
+
+Na polecenie autora w [[file:scenariusz-prowadzacego.org::#scenariusz-interpolacja][scenariuszu interpolacji]] zapisano tok zajęć
+od tabeli i warunków interpolacji do trzech postaci tego samego wielomianu.
+Powtórzenie pary danych i dopisanie punktu \((0,-5)\) posłużyły do
+odróżnienia zerowego wyznacznika od zerowego współczynnika przy \(x^4\).
+
+W [[file:index.org::#interpolacja-postac-potegowa][notatkach]] po wyjaśnieniu, kiedy odtwarzamy wielomian dokładnie,
+dodano krótki przykład z \(f(x)=2^x\). Zgodność w węzłach \(0\) i \(2\)
+nie zapewnia zgodności w środku przedziału.
+
+W Julii sprawdzono oba warianty piątej pary, zgodność trzech postaci
+w 97 punktach i wartość interpolantu funkcji wykładniczej. Porównanie
+eksportów pozwoliło zachować skład wcześniejszych wzorów i kotwice.
+Przeglądarka zablokowała podgląd lokalnego HTML.
+
 * Wzorce do zatwierdzenia
 
 W sekcji o bisekcji zatwierdzono trzy opisane wyżej dopracowania.
