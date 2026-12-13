@@ -77,6 +77,10 @@ Od modelu matematycznego do metody obliczeniowej i programu.
 <span class="chapter-card-title">Reprezentacja funkcji</span>
 <span class="chapter-card-description">Od tabeli do warunków interpolacji. Ten sam wielomian w bazie potęgowej, Lagrange’a i Newtona.</span>
 <span class="chapter-card-arrow" aria-hidden="true">→</span></a></li>
+<li class="chapter-card"><a class="chapter-card-link" href="#obliczanie-pochodnych"><span class="chapter-card-number">09</span>
+<span class="chapter-card-title">Obliczanie pochodnych</span>
+<span class="chapter-card-description">Pierwsza i druga pochodna z wartości funkcji. Wzory różnicowe, ich dokładność i wybór kroku.</span>
+<span class="chapter-card-arrow" aria-hidden="true">→</span></a></li>
 <li class="chapter-card chapter-card-unnumbered"><a class="chapter-card-link" href="#dodatek-arytmetyka"><span class="chapter-card-title">Dodatek: arytmetyka komputerowa — pogłębienie</span>
 <span class="chapter-card-arrow" aria-hidden="true">→</span></a></li>
 </ul>
@@ -7443,6 +7447,716 @@ Metody numeryczne · Model matematyczny → metoda obliczeniowa → program
 </p>
 
 </div>
+</div>
+</div>
+</section>
+</section>
+<section id="outline-container-obliczanie-pochodnych" class="outline-2 book-chapter chapter-liniowe chapter-pochodne">
+<h2 id="obliczanie-pochodnych"><span class="section-number-2">9.</span> Obliczanie pochodnych</h2>
+<div class="outline-text-2" id="text-obliczanie-pochodnych">
+<p class="lead">
+Znamy wartości funkcji w kilku punktach. Jak z tych liczb przybliżyć
+nachylenie stycznej w jednym z nich? Czy dwa bliższe punkty zawsze
+pozwalają wyznaczyć je dokładniej?
+</p>
+</div>
+<section id="outline-container-pochodne-problem" class="outline-3">
+<h3 id="pochodne-problem"><span class="section-number-3">9.1.</span> Od tabeli do nachylenia stycznej</h3>
+<div class="outline-text-3" id="text-pochodne-problem">
+<p>
+Szukamy pierwszej pochodnej w punkcie <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">a=1</annotation></semantics></math>. Do obliczeń mamy trzy odczyty.
+</p>
+
+<table>
+
+
+<colgroup>
+<col  class="org-left">
+
+<col  class="org-right">
+
+<col  class="org-right">
+
+<col  class="org-right">
+</colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></th>
+<th scope="col" class="org-right">0.99</th>
+<th scope="col" class="org-right">1</th>
+<th scope="col" class="org-right">1.01</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="org-left"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f(x)</annotation></semantics></math></td>
+<td class="org-right">0.9801</td>
+<td class="org-right">1</td>
+<td class="org-right">1.0201</td>
+</tr>
+</tbody>
+</table>
+
+<div id="pochodne-model" data-tytul="Rozróżnienie · pochodna i iloraz różnicowy" class="rozroznienie">
+<p>
+W punkcie wewnętrznym dziedziny nachylenie stycznej określa granica
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>f</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mrow><mi>lim</mi><mo>&#8289;</mo></mrow><mrow><mi>t</mi><mo>→</mo><mn>0</mn></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>+</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">f&#39;(a)=\lim_{t\to 0}(f(a+t)-f(a))/t</annotation></semantics></math>, o ile istnieje.
+Z dwóch punktów tabeli wyznaczymy nachylenie <strong>siecznej</strong>. Jest to
+pochodna prostej interpolującej te dwa odczyty. Użyjemy jej jako
+przybliżenia <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>f</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f&#39;(a)</annotation></semantics></math>. Tak wykorzystujemy <a href="#interpolacja-wielomianowa">interpolację</a> do nowego zadania.
+</p>
+
+</div>
+
+<p>
+Odległość między sąsiednimi węzłami nazywamy <strong>krokiem</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">h&gt;0</annotation></semantics></math>.
+Tutaj <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mn>0.01</mn></mrow><annotation encoding="application/x-tex">h=0.01</annotation></semantics></math>. Z punktu <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> możemy pójść w prawo albo w lewo.
+Trzecią sieczną poprowadzimy przez dwa skrajne punkty, odległe o <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>h</mi></mrow><annotation encoding="application/x-tex">2h</annotation></semantics></math>.
+Wszystkie trzy wzory przybliżają pochodną w tym samym punkcie <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>.
+</p>
+
+<div role="region" aria-label="Wzory różnicowe i ich wartości" tabindex="0" class="table-scroll">
+<table>
+
+
+<colgroup>
+<col  class="org-left">
+
+<col  class="org-left">
+
+<col  class="org-left">
+</colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left">Iloraz różnicowy</th>
+<th scope="col" class="org-left">Wzór dla kroku <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math></th>
+<th scope="col" class="org-left">Wynik z tabeli</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="org-left">W przód</td>
+<td class="org-left"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mo>+</mo></msub><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mstyle displaystyle="true"><mfrac><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>+</mo><mi>h</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo></mrow><mi>h</mi></mfrac></mstyle></mrow><annotation encoding="application/x-tex">D_+ f(a)=\dfrac{f(a+h)-f(a)}{h}</annotation></semantics></math></td>
+<td class="org-left"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle displaystyle="true"><mfrac><mrow><mn>1.0201</mn><mo>−</mo><mn>1</mn></mrow><mn>0.01</mn></mfrac></mstyle><mo>=</mo><mn>2.01</mn></mrow><annotation encoding="application/x-tex">\dfrac{1.0201-1}{0.01}=2.01</annotation></semantics></math></td>
+</tr>
+
+<tr>
+<td class="org-left">W tył</td>
+<td class="org-left"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mo>−</mo></msub><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mstyle displaystyle="true"><mfrac><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>−</mo><mi>h</mi><mo stretchy="false" form="postfix">)</mo></mrow><mi>h</mi></mfrac></mstyle></mrow><annotation encoding="application/x-tex">D_- f(a)=\dfrac{f(a)-f(a-h)}{h}</annotation></semantics></math></td>
+<td class="org-left"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle displaystyle="true"><mfrac><mrow><mn>1</mn><mo>−</mo><mn>0.9801</mn></mrow><mn>0.01</mn></mfrac></mstyle><mo>=</mo><mn>1.99</mn></mrow><annotation encoding="application/x-tex">\dfrac{1-0.9801}{0.01}=1.99</annotation></semantics></math></td>
+</tr>
+
+<tr>
+<td class="org-left">Centralny (symetryczny)</td>
+<td class="org-left"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mn>0</mn></msub><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mstyle displaystyle="true"><mfrac><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>+</mo><mi>h</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>−</mo><mi>h</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mn>2</mn><mi>h</mi></mrow></mfrac></mstyle></mrow><annotation encoding="application/x-tex">D_0 f(a)=\dfrac{f(a+h)-f(a-h)}{2h}</annotation></semantics></math></td>
+<td class="org-left"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle displaystyle="true"><mfrac><mrow><mn>1.0201</mn><mo>−</mo><mn>0.9801</mn></mrow><mn>0.02</mn></mfrac></mstyle><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\dfrac{1.0201-0.9801}{0.02}=2</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table>
+
+</div>
+
+<p>
+Iloraz centralny jest średnią dwóch jednostronnych. Przy dodawaniu
+ich liczników składniki <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f(a)</annotation></semantics></math> się znoszą. Na lewym końcu tabeli
+mamy do dyspozycji wzór w przód, na prawym — w tył.
+</p>
+
+<p>
+Sama tabela nie wyznacza jednoznacznie pochodnej funkcji w węźle.
+Tutaj dane otrzymano z funkcji <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mi>x</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">f(x)=x^2</annotation></semantics></math>, więc do kontroli znamy
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>f</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">f&#39;(1)=2</annotation></semantics></math>. Dlaczego jeden z trzech wyników jest dokładny?
+</p>
+</div>
+</section>
+<section id="outline-container-pochodne-blad" class="outline-3">
+<h3 id="pochodne-blad"><span class="section-number-3">9.2.</span> Od czego zależy błąd pierwszej pochodnej?</h3>
+<div class="outline-text-3" id="text-pochodne-blad">
+<p>
+Przyjmijmy, że wartości funkcji w węzłach i działania arytmetyczne są dokładne.
+<strong>Błędem obcięcia</strong> (błędem odcięcia) nazywamy różnicę <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mi>h</mi></msub><mo>=</mo><mi>D</mi><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msup><mi>f</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">E_h=D f(a)-f&#39;(a)</annotation></semantics></math>,
+gdzie <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">D f(a)</annotation></semantics></math> jest jednym z trzech przybliżeń z poprzedniej sekcji.
+</p>
+
+<div id="pochodne-dowod" data-tytul="Badanie własności funkcji · przyrost funkcji a błąd ilorazu" class="wlasnosci">
+<p>
+<strong>Iloraz w przód.</strong> Gdy argument zmienia się z <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> na <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>+</mo><mi>h</mi></mrow><annotation encoding="application/x-tex">a+h</annotation></semantics></math>, przyrost na
+stycznej wynosi <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><msup><mi>f</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">h f&#39;(a)</annotation></semantics></math>. O ile różni się od niego przyrost funkcji
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>+</mo><mi>h</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f(a+h)-f(a)</annotation></semantics></math>? Jeśli <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>f</mi><mo>″</mo></msup><annotation encoding="application/x-tex">f&#39;&#39;</annotation></semantics></math> jest ciągła na <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>a</mi><mo>,</mo><mi>a</mi><mo>+</mo><mi>h</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[a,a+h]</annotation></semantics></math>, wzór Taylora
+wokół <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> z resztą Lagrange’a daje
+</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>+</mo><mi>h</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>h</mi><msup><mi>f</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mfrac><msup><mi>h</mi><mn>2</mn></msup><mn>2</mn></mfrac><msup><mi>f</mi><mo>″</mo></msup><mo stretchy="false" form="prefix">(</mo><msub><mi>ξ</mi><mo>+</mo></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>ξ</mi><mo>+</mo></msub><mo>∈</mo><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>,</mo><mi>a</mi><mo>+</mo><mi>h</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">f(a+h)=f(a)+h f&#39;(a)+\frac{h^2}{2}f&#39;&#39;(\xi_+),
+\qquad \xi_+\in(a,a+h).</annotation></semantics></math>
+<p>
+Ostatni składnik jest właśnie różnicą tych przyrostów. Odejmujemy <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f(a)</annotation></semantics></math>
+od obu stron i dzielimy przez <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>. Po lewej otrzymujemy iloraz w przód,
+a po prawej szukaną pochodną i błąd przybliżenia
+</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mo>+</mo></msub><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>+</mo><mi>h</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo></mrow><mi>h</mi></mfrac><mo>=</mo><msup><mi>f</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><munder><munder><mrow><mfrac><mi>h</mi><mn>2</mn></mfrac><msup><mi>f</mi><mo>″</mo></msup><mo stretchy="false" form="prefix">(</mo><msub><mi>ξ</mi><mo>+</mo></msub><mo stretchy="false" form="postfix">)</mo></mrow><mo accent="true">⏟</mo></munder><msub><mi>E</mi><mi>h</mi></msub></munder><mi>.</mi></mrow><annotation encoding="application/x-tex">D_+ f(a)=\frac{f(a+h)-f(a)}{h}
+=f&#39;(a)+\underbrace{\frac{h}{2}f&#39;&#39;(\xi_+)}_{E_h}.</annotation></semantics></math>
+
+<p>
+<strong>Iloraz w tył.</strong> Tym razem przyrost argumentu wynosi <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>h</mi></mrow><annotation encoding="application/x-tex">-h</annotation></semantics></math>.
+Jeśli <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>f</mi><mo>″</mo></msup><annotation encoding="application/x-tex">f&#39;&#39;</annotation></semantics></math> jest ciągła na <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>a</mi><mo>−</mo><mi>h</mi><mo>,</mo><mi>a</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[a-h,a]</annotation></semantics></math>, to dla pewnego <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ξ</mi><mo>−</mo></msub><mo>∈</mo><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>−</mo><mi>h</mi><mo>,</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\xi_-\in(a-h,a)</annotation></semantics></math>
+mamy
+</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>−</mo><mi>h</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>h</mi><msup><mi>f</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mfrac><msup><mi>h</mi><mn>2</mn></msup><mn>2</mn></mfrac><msup><mi>f</mi><mo>″</mo></msup><mo stretchy="false" form="prefix">(</mo><msub><mi>ξ</mi><mo>−</mo></msub><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">f(a-h)=f(a)-h f&#39;(a)+\frac{h^2}{2}f&#39;&#39;(\xi_-).</annotation></semantics></math>
+<p>
+W liczniku ilorazu w tył odejmujemy <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>−</mo><mi>h</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f(a-h)</annotation></semantics></math> od <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f(a)</annotation></semantics></math>, więc reszta
+zmienia znak. Po podzieleniu przez <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math> i odjęciu <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>f</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f&#39;(a)</annotation></semantics></math> otrzymujemy błąd
+</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mi>h</mi></msub><mo>=</mo><msub><mi>D</mi><mo>−</mo></msub><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msup><mi>f</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>−</mo><mi>h</mi><mo stretchy="false" form="postfix">)</mo></mrow><mi>h</mi></mfrac><mo>−</mo><msup><mi>f</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mfrac><mi>h</mi><mn>2</mn></mfrac><msup><mi>f</mi><mo>″</mo></msup><mo stretchy="false" form="prefix">(</mo><msub><mi>ξ</mi><mo>−</mo></msub><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">E_h=D_- f(a)-f&#39;(a)=\frac{f(a)-f(a-h)}{h}-f&#39;(a)=-\frac{h}{2}f&#39;&#39;(\xi_-).</annotation></semantics></math>
+
+<p>
+<strong>Iloraz centralny.</strong> Co znika, gdy odejmujemy <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>−</mo><mi>h</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f(a-h)</annotation></semantics></math> od <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>+</mo><mi>h</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f(a+h)</annotation></semantics></math>?
+W dotychczasowych resztach druga pochodna występuje w dwóch różnych punktach.
+Rozwińmy obie wartości o jeden wyraz dalej, aby w obu wzorach pojawiło się
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>f</mi><mo>″</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f&#39;&#39;(a)</annotation></semantics></math>. Jeśli <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>f</mi><mo>‴</mo></msup><annotation encoding="application/x-tex">f&#39;&#39;&#39;</annotation></semantics></math> jest ciągła na <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>a</mi><mo>−</mo><mi>h</mi><mo>,</mo><mi>a</mi><mo>+</mo><mi>h</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[a-h,a+h]</annotation></semantics></math>, otrzymujemy
+</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>+</mo><mi>h</mi><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>h</mi><msup><mi>f</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mfrac><msup><mi>h</mi><mn>2</mn></msup><mn>2</mn></mfrac><msup><mi>f</mi><mo>″</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mfrac><msup><mi>h</mi><mn>3</mn></msup><mn>6</mn></mfrac><msup><mi>f</mi><mo>‴</mo></msup><mo stretchy="false" form="prefix">(</mo><msub><mi>η</mi><mo>+</mo></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>−</mo><mi>h</mi><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>h</mi><msup><mi>f</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mfrac><msup><mi>h</mi><mn>2</mn></msup><mn>2</mn></mfrac><msup><mi>f</mi><mo>″</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mfrac><msup><mi>h</mi><mn>3</mn></msup><mn>6</mn></mfrac><msup><mi>f</mi><mo>‴</mo></msup><mo stretchy="false" form="prefix">(</mo><msub><mi>η</mi><mo>−</mo></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+f(a+h)&amp;=f(a)+h f&#39;(a)+\frac{h^2}{2}f&#39;&#39;(a)+\frac{h^3}{6}f&#39;&#39;&#39;(\eta_+),\\
+f(a-h)&amp;=f(a)-h f&#39;(a)+\frac{h^2}{2}f&#39;&#39;(a)-\frac{h^3}{6}f&#39;&#39;&#39;(\eta_-),
+\end{aligned}</annotation></semantics></math>
+<p>
+gdzie <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>η</mi><mo>+</mo></msub><mo>∈</mo><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>,</mo><mi>a</mi><mo>+</mo><mi>h</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\eta_+\in(a,a+h)</annotation></semantics></math> i <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>η</mi><mo>−</mo></msub><mo>∈</mo><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>−</mo><mi>h</mi><mo>,</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\eta_-\in(a-h,a)</annotation></semantics></math>. Odejmujemy drugi
+wiersz od pierwszego. Składniki <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f(a)</annotation></semantics></math> i <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>h</mi><mn>2</mn></msup><msup><mi>f</mi><mo>″</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">h^2 f&#39;&#39;(a)/2</annotation></semantics></math> się znoszą,
+a składniki z pierwszą pochodną dają <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>h</mi><msup><mi>f</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">2h f&#39;(a)</annotation></semantics></math>. Po podzieleniu różnicy
+przez <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>h</mi></mrow><annotation encoding="application/x-tex">2h</annotation></semantics></math> błąd ilorazu centralnego jest iloczynem <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>h</mi><mn>2</mn></msup><mi>/</mi><mn>6</mn></mrow><annotation encoding="application/x-tex">h^2/6</annotation></semantics></math> i średniej
+arytmetycznej liczb <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>f</mi><mo>‴</mo></msup><mo stretchy="false" form="prefix">(</mo><msub><mi>η</mi><mo>−</mo></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f&#39;&#39;&#39;(\eta_-)</annotation></semantics></math> i <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>f</mi><mo>‴</mo></msup><mo stretchy="false" form="prefix">(</mo><msub><mi>η</mi><mo>+</mo></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f&#39;&#39;&#39;(\eta_+)</annotation></semantics></math>. Ponieważ <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>f</mi><mo>‴</mo></msup><annotation encoding="application/x-tex">f&#39;&#39;&#39;</annotation></semantics></math>
+jest ciągła, przyjmuje tę średnią w pewnym punkcie <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ξ</mi><mo>∈</mo><mo stretchy="false" form="prefix">[</mo><msub><mi>η</mi><mo>−</mo></msub><mo>,</mo><msub><mi>η</mi><mo>+</mo></msub><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\xi\in[\eta_-,\eta_+]</annotation></semantics></math>.
+Otrzymujemy więc
+</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mi>h</mi></msub><mo>=</mo><mfrac><msup><mi>h</mi><mn>2</mn></msup><mn>6</mn></mfrac><msup><mi>f</mi><mo>‴</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>ξ</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mi>ξ</mi><mo>∈</mo><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>−</mo><mi>h</mi><mo>,</mo><mi>a</mi><mo>+</mo><mi>h</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">E_h=\frac{h^2}{6}f&#39;&#39;&#39;(\xi),\qquad \xi\in(a-h,a+h).</annotation></semantics></math>
+
+<p>
+Do oszacowania błędu ilorazu jednostronnego wystarczy ograniczyć moduł
+drugiej pochodnej między jego węzłami. Dla ilorazu centralnego wystarczy
+ograniczyć moduł trzeciej pochodnej na <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>a</mi><mo>−</mo><mi>h</mi><mo>,</mo><mi>a</mi><mo>+</mo><mi>h</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[a-h,a+h]</annotation></semantics></math>.
+</p>
+
+</div>
+
+<p>
+Ciągłość odpowiedniej pochodnej na odcinku domkniętym zapewnia istnienie
+maksimum jej modułu. Zapis <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo>∈</mo><msup><mi>C</mi><mi>r</mi></msup><mo stretchy="false" form="prefix">(</mo><mi>I</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f\in C^r(I)</annotation></semantics></math> oznacza, że funkcja ma na <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>I</mi><annotation encoding="application/x-tex">I</annotation></semantics></math>
+ciągłe pochodne do rzędu <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math> włącznie.
+</p>
+
+<div id="pochodne-oszacowania" data-tytul="Twierdzenie · rząd dokładności" class="twierdzenie">
+<p>
+<strong>Twierdzenie.</strong> Niech <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">h&gt;0</annotation></semantics></math>, a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>I</mi><annotation encoding="application/x-tex">I</annotation></semantics></math> będzie odcinkiem od pierwszego do ostatniego
+węzła użytego w danym wzorze. Oznaczmy <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mi>r</mi></msub><mo>=</mo><msub><mrow><mi>max</mi><mo>&#8289;</mo></mrow><mrow><mi>t</mi><mo>∈</mo><mi>I</mi></mrow></msub><mo stretchy="false" form="prefix">|</mo><msup><mi>f</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">|</mo></mrow><annotation encoding="application/x-tex">M_r=\max_{t\in I}|f^{(r)}(t)|</annotation></semantics></math>.
+</p>
+
+<ul class="org-ul">
+<li>Jeśli <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo>∈</mo><msup><mi>C</mi><mn>2</mn></msup><mo stretchy="false" form="prefix">(</mo><mi>I</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f\in C^2(I)</annotation></semantics></math>, to dla każdego z dwóch wzorów jednostronnych
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><msub><mi>E</mi><mi>h</mi></msub><mo stretchy="false" form="postfix">|</mo><mo>≤</mo><msub><mi>M</mi><mn>2</mn></msub><mi>h</mi><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">\lvert E_h\rvert\leq M_2 h/2</annotation></semantics></math>.</li>
+<li>Jeśli <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo>∈</mo><msup><mi>C</mi><mn>3</mn></msup><mo stretchy="false" form="prefix">(</mo><mi>I</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f\in C^3(I)</annotation></semantics></math>, to dla wzoru centralnego
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><msub><mi>E</mi><mi>h</mi></msub><mo stretchy="false" form="postfix">|</mo><mo>≤</mo><msub><mi>M</mi><mn>3</mn></msub><msup><mi>h</mi><mn>2</mn></msup><mi>/</mi><mn>6</mn></mrow><annotation encoding="application/x-tex">\lvert E_h\rvert\leq M_3 h^2/6</annotation></semantics></math>.</li>
+</ul>
+
+</div>
+
+<p>
+Już z definicji pochodnej wynika, że jeśli istnieje <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>f</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f&#39;(a)</annotation></semantics></math>, to przy
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>→</mo><msup><mn>0</mn><mo>+</mo></msup></mrow><annotation encoding="application/x-tex">h\to 0^+</annotation></semantics></math> oba ilorazy jednostronne dążą do <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>f</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f&#39;(a)</annotation></semantics></math>. Do tej samej
+granicy dąży ich średnia, czyli iloraz centralny. Założenia o wyższych
+pochodnych pozwalają dodatkowo określić tempo zbieżności. Jeśli są one
+spełnione w ustalonym otoczeniu <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>, to błąd ilorazów jednostronnych
+jest <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>h</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(h)</annotation></semantics></math>, a centralnego <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>h</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(h^2)</annotation></semantics></math>. Zapis <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>h</mi><mi>p</mi></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(h^p)</annotation></semantics></math> oznacza, że dla
+dostatecznie małych <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">h&gt;0</annotation></semantics></math> moduł błędu jest ograniczony przez <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><msup><mi>h</mi><mi>p</mi></msup></mrow><annotation encoding="application/x-tex">C h^p</annotation></semantics></math>
+ze stałą <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math> niezależną od <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>.
+</p>
+
+<p>
+Wyprowadzenie oszacowań opiera się na rachunku P. Wallsa wskazanym w <a href="#pochodne-zrodla">źródłach</a>.
+</p>
+
+<div id="pochodne-wielomiany" data-tytul="Wnioskowanie · sprawdzenie oszacowań i ich założeń" class="wnioskowanie">
+<p>
+Dla <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mi>x</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">f(x)=x^2</annotation></semantics></math> mamy <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>f</mi><mo>″</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">f&#39;&#39;(x)=2</annotation></semantics></math> i <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>f</mi><mo>‴</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">f&#39;&#39;&#39;(x)=0</annotation></semantics></math>.
+Błędy w przód i w tył wynoszą więc dokładnie <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math> i <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>h</mi></mrow><annotation encoding="application/x-tex">-h</annotation></semantics></math>, a błąd
+centralny jest zerowy przy każdym <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">h&gt;0</annotation></semantics></math>. To wyjaśnia wyniki z tabeli.
+Dla funkcji afinicznej <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>m</mi><mi>x</mi><mo>+</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">f(x)=mx+b</annotation></semantics></math> już <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>f</mi><mo>″</mo></msup><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">f&#39;&#39;=0</annotation></semantics></math>, więc każdy z trzech
+wzorów daje <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>.
+</p>
+
+<p>
+Czy wzór centralny zachowa dokładność dla <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mi>x</mi><mn>3</mn></msup></mrow><annotation encoding="application/x-tex">f(x)=x^3</annotation></semantics></math>?
+W punkcie <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">a=1</annotation></semantics></math> mamy <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>f</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">f&#39;(1)=3</annotation></semantics></math> i <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>f</mi><mo>‴</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">f&#39;&#39;&#39;(x)=6</annotation></semantics></math>. Rozwinięcie
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>h</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>3</mn></msup></mrow><annotation encoding="application/x-tex">(1+h)^3</annotation></semantics></math> daje <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mo>+</mo></msub><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>3</mn><mo>+</mo><mn>3</mn><mi>h</mi><mo>+</mo><msup><mi>h</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">D_+ f(1)=3+3h+h^2</annotation></semantics></math>, a odejmowanie
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>h</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>3</mn></msup></mrow><annotation encoding="application/x-tex">(1-h)^3</annotation></semantics></math> od <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>h</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>3</mn></msup></mrow><annotation encoding="application/x-tex">(1+h)^3</annotation></semantics></math> daje <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mn>0</mn></msub><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>3</mn><mo>+</mo><msup><mi>h</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">D_0 f(1)=3+h^2</annotation></semantics></math>.
+Dla <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mn>0.01</mn></mrow><annotation encoding="application/x-tex">h=0.01</annotation></semantics></math> przewidujemy odpowiednio <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>3.0301</mn><annotation encoding="application/x-tex">3.0301</annotation></semantics></math> i <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>3.0001</mn><annotation encoding="application/x-tex">3.0001</annotation></semantics></math>.
+Po zmniejszeniu kroku o połowę błąd centralny zmaleje dokładnie czterokrotnie.
+</p>
+
+<p>
+Sama różniczkowalność dopuszcza wolniejszą zbieżność. Weźmy <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>x</mi><msqrt><mrow><mo stretchy="false" form="prefix">|</mo><mi>x</mi><mo stretchy="false" form="prefix">|</mo></mrow></msqrt></mrow><annotation encoding="application/x-tex">f(x)=x\sqrt{|x|}</annotation></semantics></math>.
+W punkcie <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">a=0</annotation></semantics></math> mamy <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>f</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mrow><mi>lim</mi><mo>&#8289;</mo></mrow><mrow><mi>x</mi><mo>→</mo><mn>0</mn></mrow></msub><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>x</mi><mo>=</mo><msub><mrow><mi>lim</mi><mo>&#8289;</mo></mrow><mrow><mi>x</mi><mo>→</mo><mn>0</mn></mrow></msub><msqrt><mrow><mo stretchy="false" form="prefix">|</mo><mi>x</mi><mo stretchy="false" form="prefix">|</mo></mrow></msqrt><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">f&#39;(0)=\lim_{x\to 0} f(x)/x=\lim_{x\to 0}\sqrt{|x|}=0</annotation></semantics></math>.
+Ponieważ <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>h</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>h</mi><msqrt><mi>h</mi></msqrt></mrow><annotation encoding="application/x-tex">f(h)=h\sqrt{h}</annotation></semantics></math> i <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mi>h</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mi>h</mi><msqrt><mi>h</mi></msqrt></mrow><annotation encoding="application/x-tex">f(-h)=-h\sqrt{h}</annotation></semantics></math>, każdy z trzech ilorazów
+wynosi <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mi>h</mi></msqrt><annotation encoding="application/x-tex">\sqrt{h}</annotation></semantics></math>. Czterokrotne zmniejszenie kroku zmniejsza tu błąd dwukrotnie.
+</p>
+
+</div>
+</div>
+</section>
+<section id="outline-container-pochodne-druga" class="outline-3">
+<h3 id="pochodne-druga"><span class="section-number-3">9.3.</span> Druga pochodna z tych samych trzech wartości</h3>
+<div class="outline-text-3" id="text-pochodne-druga">
+<p>
+Pierwsza pochodna opisuje nachylenie, druga — tempo zmiany nachylenia.
+Wróćmy do dwóch sąsiednich odcinków z tabeli. Odejmijmy ich nachylenia
+i podzielmy różnicę przez odległość ich środków, równą <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>.
+Otrzymujemy <strong>centralny wzór na drugą pochodną</strong>
+</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mn>2</mn></msub><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><msub><mi>D</mi><mo>+</mo></msub><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mi>D</mi><mo>−</mo></msub><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo></mrow><mi>h</mi></mfrac><mo>=</mo><mfrac><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>+</mo><mi>h</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mn>2</mn><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>−</mo><mi>h</mi><mo stretchy="false" form="postfix">)</mo></mrow><msup><mi>h</mi><mn>2</mn></msup></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">D_2 f(a)=\frac{D_+ f(a)-D_- f(a)}{h}
+=\frac{f(a+h)-2f(a)+f(a-h)}{h^2}.</annotation></semantics></math>
+<p>
+Dla danych z tabeli otrzymujemy <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>2.01</mn><mo>−</mo><mn>1.99</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>0.01</mn><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">(2.01-1.99)/0.01=2</annotation></semantics></math>, zgodnie z <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>f</mi><mo>″</mo></msup><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">f&#39;&#39;(1)=2</annotation></semantics></math>.
+</p>
+
+<div id="pochodne-druga-blad" data-tytul="Wyprowadzenie · błąd wzoru na drugą pochodną" class="wyprowadzenie">
+<p>
+Załóżmy, że <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo>∈</mo><msup><mi>C</mi><mn>4</mn></msup><mo stretchy="false" form="prefix">(</mo><mo stretchy="false" form="prefix">[</mo><mi>a</mi><mo>−</mo><mi>h</mi><mo>,</mo><mi>a</mi><mo>+</mo><mi>h</mi><mo stretchy="false" form="postfix">]</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f\in C^4([a-h,a+h])</annotation></semantics></math>. Dodajmy rozwinięcia Taylora
+stopnia trzeciego dla <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>+</mo><mi>h</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f(a+h)</annotation></semantics></math> i <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>−</mo><mi>h</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f(a-h)</annotation></semantics></math> wokół <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>.
+Znikają składniki z <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>f</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f&#39;(a)</annotation></semantics></math> i <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>f</mi><mo>‴</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f&#39;&#39;&#39;(a)</annotation></semantics></math>. Po odjęciu <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">2f(a)</annotation></semantics></math>
+i podzieleniu przez <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>h</mi><mn>2</mn></msup><annotation encoding="application/x-tex">h^2</annotation></semantics></math> pozostaje
+</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mn>2</mn></msub><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msup><mi>f</mi><mo>″</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><msup><mi>h</mi><mn>2</mn></msup><mn>24</mn></mfrac><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msup><mi>f</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>4</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo stretchy="false" form="prefix">(</mo><msub><mi>ξ</mi><mo>+</mo></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msup><mi>f</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>4</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo stretchy="false" form="prefix">(</mo><msub><mi>ξ</mi><mo>−</mo></msub><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>,</mo></mrow><annotation encoding="application/x-tex">D_2 f(a)-f&#39;&#39;(a)=\frac{h^2}{24}
+\bigl(f^{(4)}(\xi_+)+f^{(4)}(\xi_-)\bigr),</annotation></semantics></math>
+<p>
+gdzie <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ξ</mi><mo>+</mo></msub><mo>∈</mo><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>,</mo><mi>a</mi><mo>+</mo><mi>h</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\xi_+\in(a,a+h)</annotation></semantics></math> i <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ξ</mi><mo>−</mo></msub><mo>∈</mo><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>−</mo><mi>h</mi><mo>,</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\xi_-\in(a-h,a)</annotation></semantics></math>. Stąd
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><msub><mi>D</mi><mn>2</mn></msub><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msup><mi>f</mi><mo>″</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">|</mo><mo>≤</mo><msub><mi>M</mi><mn>4</mn></msub><msup><mi>h</mi><mn>2</mn></msup><mi>/</mi><mn>12</mn></mrow><annotation encoding="application/x-tex">\lvert D_2 f(a)-f&#39;&#39;(a)\rvert\leq M_4 h^2/12</annotation></semantics></math>.
+Wzór ma rząd dokładności dwa. Dla wielomianów stopnia co najwyżej trzy
+jest dokładny, bo ich czwarta pochodna znika. Ten rachunek wykorzystuje
+wyprowadzenie L. Demaneta podane w <a href="#pochodne-zrodla">źródłach</a>.
+</p>
+
+</div>
+
+<p>
+Co zmienia się dla <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mi>x</mi><mn>4</mn></msup></mrow><annotation encoding="application/x-tex">f(x)=x^4</annotation></semantics></math>? W punkcie <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">a=0</annotation></semantics></math> mamy <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>f</mi><mo>″</mo></msup><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">f&#39;&#39;(0)=0</annotation></semantics></math>,
+natomiast <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mn>2</mn></msub><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msup><mi>h</mi><mn>4</mn></msup><mo>+</mo><msup><mi>h</mi><mn>4</mn></msup><mo stretchy="false" form="postfix">)</mo><mi>/</mi><msup><mi>h</mi><mn>2</mn></msup><mo>=</mo><mn>2</mn><msup><mi>h</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">D_2 f(0)=(h^4+h^4)/h^2=2h^2</annotation></semantics></math>.
+Dwukrotne zmniejszenie kroku zmniejsza tu błąd czterokrotnie.
+</p>
+</div>
+</section>
+<section id="outline-container-pochodne-cztery-punkty" class="outline-3">
+<h3 id="pochodne-cztery-punkty"><span class="section-number-3">9.4.</span> Cztery punkty po jednej stronie</h3>
+<div class="outline-text-3" id="text-pochodne-cztery-punkty">
+<p>
+We <a href="#pochodne-problem">wzorze w przód</a> do przybliżenia <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>f</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f&#39;(x)</annotation></semantics></math> wystarczały dwie wartości funkcji.
+Co zyskujemy, jeśli znamy także <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>+</mo><mn>2</mn><mi>h</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f(x+2h)</annotation></semantics></math> i <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>+</mo><mn>3</mn><mi>h</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f(x+3h)</annotation></semantics></math>?
+Każdy odczyt pomnożymy przez osobny współczynnik, zwany <strong>wagą</strong>.
+Wagi dobierzemy, porównując wyrazy rozwinięć Taylora w punkcie <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>.
+</p>
+
+<p>
+Tak samo można szukać wzoru na pochodną rzędu <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>. Przy kroku <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">h&gt;0</annotation></semantics></math>
+wybór węzłów daje trzy postacie przybliżenia. W każdym wierszu wagi
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mi>j</mi></msub><annotation encoding="application/x-tex">c_j</annotation></semantics></math> dobieramy osobno. Do przybliżenia pochodnej rzędu <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> potrzebujemy
+co najmniej <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n+1</annotation></semantics></math> różnych węzłów.
+</p>
+
+<div role="region" aria-label="Wzory wielopunktowe w przód, w tył i symetryczne" tabindex="0" class="table-scroll">
+<table>
+
+
+<colgroup>
+<col  class="org-left">
+
+<col  class="org-left">
+
+<col  class="org-left">
+</colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left">Wzór</th>
+<th scope="col" class="org-left">Liczba węzłów</th>
+<th scope="col" class="org-left">Suma przybliżająca <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>f</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f^{(n)}(x)</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="org-left">W przód</td>
+<td class="org-left"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k+1</annotation></semantics></math></td>
+<td class="org-left"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mn>0</mn></msub><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>c</mi><mn>1</mn></msub><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>+</mo><mi>h</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>⋯</mi><mo>+</mo><msub><mi>c</mi><mi>k</mi></msub><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>+</mo><mi>k</mi><mi>h</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">c_0 f(x)+c_1 f(x+h)+\cdots+c_k f(x+kh)</annotation></semantics></math></td>
+</tr>
+
+<tr>
+<td class="org-left">W tył</td>
+<td class="org-left"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k+1</annotation></semantics></math></td>
+<td class="org-left"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mn>0</mn></msub><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>c</mi><mn>1</mn></msub><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>−</mo><mi>h</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>⋯</mi><mo>+</mo><msub><mi>c</mi><mi>k</mi></msub><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>−</mo><mi>k</mi><mi>h</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">c_0 f(x)+c_1 f(x-h)+\cdots+c_k f(x-kh)</annotation></semantics></math></td>
+</tr>
+
+<tr>
+<td class="org-left">Symetryczny</td>
+<td class="org-left"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>k</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2k+1</annotation></semantics></math></td>
+<td class="org-left"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mrow><mi>−</mi><mi>k</mi></mrow></msub><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>−</mo><mi>k</mi><mi>h</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>⋯</mi><mo>+</mo><msub><mi>c</mi><mn>0</mn></msub><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>⋯</mi><mo>+</mo><msub><mi>c</mi><mi>k</mi></msub><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>+</mo><mi>k</mi><mi>h</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">c_{-k}f(x-kh)+\cdots+c_0 f(x)+\cdots+c_k f(x+kh)</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table>
+
+</div>
+
+<p>
+W znanym już wzorze symetrycznym na pierwszą pochodną są trzy węzły,
+a waga środkowego odczytu <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f(x)</annotation></semantics></math> wynosi zero.
+</p>
+
+<p>
+W każdym z tych trzech przypadków rozwijamy odczyty wokół <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> i dodajemy
+wyrazy przy tej samej pochodnej. Współczynnik przy <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>f</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f^{(n)}(x)</annotation></semantics></math> ma
+wynosić <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>, a przy pozostałych porównywanych wyrazach ma wynosić <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>.
+</p>
+
+<div data-tytul="Wyprowadzenie · dobór wag z rozwinięć Taylora" class="wyprowadzenie">
+<p>
+<strong>Pierwsza pochodna w przód z czterech punktów.</strong> Dla ustalonego <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">h&gt;0</annotation></semantics></math>
+szukamy wag <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>,</mo><mi>B</mi><mo>,</mo><mi>C</mi><mo>,</mo><mi>D</mi></mrow><annotation encoding="application/x-tex">A,B,C,D</annotation></semantics></math> w przybliżeniu
+</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>f</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mi>A</mi><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>B</mi><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>+</mo><mi>h</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>C</mi><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>+</mo><mn>2</mn><mi>h</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>D</mi><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>+</mo><mn>3</mn><mi>h</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">f&#39;(x)\approx A f(x)+B f(x+h)+C f(x+2h)+D f(x+3h).</annotation></semantics></math>
+<p>
+Chcemy uzyskać równość dla każdego wielomianu stopnia co najwyżej trzy.
+Rozwijamy więc odczyty wokół <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> do trzeciej potęgi kroku.
+Niech <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mi>j</mi></msub><annotation encoding="application/x-tex">R_j</annotation></semantics></math> oznacza resztę rozwinięcia dla odczytu <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>+</mo><mi>j</mi><mi>h</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f(x+jh)</annotation></semantics></math>.
+</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>A</mi><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mi>A</mi><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>B</mi><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>+</mo><mi>h</mi><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mi>B</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>h</mi><msup><mi>f</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mstyle displaystyle="false"><mfrac><msup><mi>h</mi><mn>2</mn></msup><mn>2</mn></mfrac></mstyle><msup><mi>f</mi><mo>″</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mstyle displaystyle="false"><mfrac><msup><mi>h</mi><mn>3</mn></msup><mn>6</mn></mfrac></mstyle><msup><mi>f</mi><mo>‴</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>R</mi><mn>1</mn></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>C</mi><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>+</mo><mn>2</mn><mi>h</mi><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mi>C</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mn>2</mn><mi>h</mi><msup><mi>f</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mstyle displaystyle="false"><mfrac><mrow><mn>4</mn><msup><mi>h</mi><mn>2</mn></msup></mrow><mn>2</mn></mfrac></mstyle><msup><mi>f</mi><mo>″</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mstyle displaystyle="false"><mfrac><mrow><mn>8</mn><msup><mi>h</mi><mn>3</mn></msup></mrow><mn>6</mn></mfrac></mstyle><msup><mi>f</mi><mo>‴</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>R</mi><mn>2</mn></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>D</mi><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>+</mo><mn>3</mn><mi>h</mi><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mi>D</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mn>3</mn><mi>h</mi><msup><mi>f</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mstyle displaystyle="false"><mfrac><mrow><mn>9</mn><msup><mi>h</mi><mn>2</mn></msup></mrow><mn>2</mn></mfrac></mstyle><msup><mi>f</mi><mo>″</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mstyle displaystyle="false"><mfrac><mrow><mn>27</mn><msup><mi>h</mi><mn>3</mn></msup></mrow><mn>6</mn></mfrac></mstyle><msup><mi>f</mi><mo>‴</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>R</mi><mn>3</mn></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+A f(x)    &amp;= A f(x),\\
+B f(x+h)  &amp;= B\bigl(f(x)+h f&#39;(x)+\tfrac{h^2}{2}f&#39;&#39;(x)+\tfrac{h^3}{6}f&#39;&#39;&#39;(x)+R_1\bigr),\\
+C f(x+2h) &amp;= C\bigl(f(x)+2h f&#39;(x)+\tfrac{4h^2}{2}f&#39;&#39;(x)+\tfrac{8h^3}{6}f&#39;&#39;&#39;(x)+R_2\bigr),\\
+D f(x+3h) &amp;= D\bigl(f(x)+3h f&#39;(x)+\tfrac{9h^2}{2}f&#39;&#39;(x)+\tfrac{27h^3}{6}f&#39;&#39;&#39;(x)+R_3\bigr).
+\end{aligned}</annotation></semantics></math>
+
+<p>
+<strong>Co ma zostać po dodaniu tych czterech wierszy?</strong> Przy <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>f</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f&#39;(x)</annotation></semantics></math> dostajemy
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mi>h</mi><mo>+</mo><mn>2</mn><mi>C</mi><mi>h</mi><mo>+</mo><mn>3</mn><mi>D</mi><mi>h</mi></mrow><annotation encoding="application/x-tex">Bh+2Ch+3Dh</annotation></semantics></math>. Chcemy otrzymać <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>⋅</mo><msup><mi>f</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">1\cdot f&#39;(x)</annotation></semantics></math>, więc ta suma musi
+wynosić <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>. Współczynniki przy <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f(x)</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>f</mi><mo>″</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f&#39;&#39;(x)</annotation></semantics></math> i <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>f</mi><mo>‴</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f&#39;&#39;&#39;(x)</annotation></semantics></math>
+muszą się zerować. Stąd cztery równania
+</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>A</mi><mo>+</mo><mi>B</mi><mo>+</mo><mi>C</mi><mo>+</mo><mi>D</mi></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mn>0</mn></mtd><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mrow><mtext mathvariant="normal">przy </mtext><mspace width="0.333em"></mspace></mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>h</mi><mo stretchy="false" form="prefix">(</mo><mi>B</mi><mo>+</mo><mn>2</mn><mi>C</mi><mo>+</mo><mn>3</mn><mi>D</mi><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mn>1</mn></mtd><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mrow><mtext mathvariant="normal">przy </mtext><mspace width="0.333em"></mspace></mrow><msup><mi>f</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mstyle displaystyle="false"><mfrac><msup><mi>h</mi><mn>2</mn></msup><mn>2</mn></mfrac></mstyle><mo stretchy="false" form="prefix">(</mo><mi>B</mi><mo>+</mo><mn>4</mn><mi>C</mi><mo>+</mo><mn>9</mn><mi>D</mi><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mn>0</mn></mtd><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mrow><mtext mathvariant="normal">przy </mtext><mspace width="0.333em"></mspace></mrow><msup><mi>f</mi><mo>″</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mstyle displaystyle="false"><mfrac><msup><mi>h</mi><mn>3</mn></msup><mn>6</mn></mfrac></mstyle><mo stretchy="false" form="prefix">(</mo><mi>B</mi><mo>+</mo><mn>8</mn><mi>C</mi><mo>+</mo><mn>27</mn><mi>D</mi><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mn>0</mn></mtd><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mrow><mtext mathvariant="normal">przy </mtext><mspace width="0.333em"></mspace></mrow><msup><mi>f</mi><mo>‴</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+A+B+C+D                  &amp;=0 &amp;&amp; \text{przy } f(x),\\
+h(B+2C+3D)               &amp;=1 &amp;&amp; \text{przy } f&#39;(x),\\
+\tfrac{h^2}{2}(B+4C+9D)  &amp;=0 &amp;&amp; \text{przy } f&#39;&#39;(x),\\
+\tfrac{h^3}{6}(B+8C+27D) &amp;=0 &amp;&amp; \text{przy } f&#39;&#39;&#39;(x).
+\end{aligned}</annotation></semantics></math>
+<p>
+Dzielimy drugie równanie przez <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>, trzecie przez <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>h</mi><mn>2</mn></msup><annotation encoding="application/x-tex">h^2</annotation></semantics></math>, a czwarte
+przez <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>h</mi><mn>3</mn></msup><annotation encoding="application/x-tex">h^3</annotation></semantics></math>. W postaci macierzowej otrzymujemy
+</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mstyle displaystyle="false"><mfrac><mn>9</mn><mn>2</mn></mfrac></mstyle></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>6</mn></mfrac></mstyle></mtd><mtd columnalign="center" style="text-align: center"><mstyle displaystyle="false"><mfrac><mn>4</mn><mn>3</mn></mfrac></mstyle></mtd><mtd columnalign="center" style="text-align: center"><mstyle displaystyle="false"><mfrac><mn>27</mn><mn>6</mn></mfrac></mstyle></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>A</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>B</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>C</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>D</mi></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn><mi>/</mi><mi>h</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\begin{pmatrix}
+1&amp;1&amp;1&amp;1\\
+0&amp;1&amp;2&amp;3\\
+0&amp;\tfrac12&amp;2&amp;\tfrac92\\
+0&amp;\tfrac16&amp;\tfrac43&amp;\tfrac{27}{6}
+\end{pmatrix}
+\begin{pmatrix}A\\B\\C\\D\end{pmatrix}
+=
+\begin{pmatrix}0\\1/h\\0\\0\end{pmatrix}.</annotation></semantics></math>
+
+<p>
+Rozwiązanie dla <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">h=1</annotation></semantics></math> to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>11</mn><mi>/</mi><mn>6</mn><mo>,</mo><mspace width="0.167em"></mspace><mn>3</mn><mo>,</mo><mspace width="0.167em"></mspace><mo>−</mo><mn>3</mn><mi>/</mi><mn>2</mn><mo>,</mo><mspace width="0.167em"></mspace><mn>1</mn><mi>/</mi><mn>3</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(-11/6,\,3,\,-3/2,\,1/3)</annotation></semantics></math>. Dla dowolnego
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">h&gt;0</annotation></semantics></math> macierz jest ta sama, a prawą stronę mnożymy przez <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>h</mi></mrow><annotation encoding="application/x-tex">1/h</annotation></semantics></math>.
+Przez ten sam czynnik mnożymy więc każdą z czterech wag.
+</p>
+
+<table>
+
+
+<colgroup>
+<col  class="org-left">
+
+<col  class="org-left">
+
+<col  class="org-left">
+
+<col  class="org-left">
+
+<col  class="org-left">
+</colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math></th>
+<th scope="col" class="org-left"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math></th>
+<th scope="col" class="org-left"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math></th>
+<th scope="col" class="org-left"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math></th>
+<th scope="col" class="org-left"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="org-left"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math></td>
+<td class="org-left"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>11</mn><mi>/</mi><mn>6</mn></mrow><annotation encoding="application/x-tex">-11/6</annotation></semantics></math></td>
+<td class="org-left"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>3</mn><annotation encoding="application/x-tex">3</annotation></semantics></math></td>
+<td class="org-left"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>3</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">-3/2</annotation></semantics></math></td>
+<td class="org-left"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">1/3</annotation></semantics></math></td>
+</tr>
+
+<tr>
+<td class="org-left"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.01</mn><annotation encoding="application/x-tex">0.01</annotation></semantics></math></td>
+<td class="org-left"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>550</mn><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">-550/3</annotation></semantics></math></td>
+<td class="org-left"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>300</mn><annotation encoding="application/x-tex">300</annotation></semantics></math></td>
+<td class="org-left"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>150</mn></mrow><annotation encoding="application/x-tex">-150</annotation></semantics></math></td>
+<td class="org-left"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">100/3</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table>
+
+<p>
+Po wyłączeniu wspólnego czynnika otrzymujemy wzór dla dowolnego kroku
+</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>f</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><msub><mi>D</mi><mrow><mi>+</mi><mo>,</mo><mn>4</mn></mrow></msub><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mi>−</mi><mn>11</mn><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mn>18</mn><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>+</mo><mi>h</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mn>9</mn><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>+</mo><mn>2</mn><mi>h</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mn>2</mn><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>+</mo><mn>3</mn><mi>h</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mn>6</mn><mi>h</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">f&#39;(x)\approx D_{+,4}f(x)
+=\frac{-11f(x)+18f(x+h)-9f(x+2h)+2f(x+3h)}{6h}.</annotation></semantics></math>
+
+</div>
+
+<details>
+<summary>Rozwiąż układ w Julii dla obu kroków</summary>
+<p>
+Zapis <code>1//100</code> oznacza w Julii dokładną liczbę wymierną <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>100</mn></mrow><annotation encoding="application/x-tex">1/100</annotation></semantics></math>.
+Polecenie <code>M \ Y</code> rozwiązuje układ z macierzą <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math> i prawą stroną <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>.
+</p>
+
+<div class="org-src-container">
+<pre class="src src-julia" id="pochodne-kod-wagi"><code>using LinearAlgebra
+
+M = Rational{Int}[
+    1  1     1     1
+    0  1     2     3
+    0  1//2  2     9//2
+    0  1//6  4//3  27//6
+]
+for h in (1//1, 1//100)
+    Y = [0, 1/h, 0, 0]
+    A, B, C, D = M \ Y
+    println("h = ", h, "    (A, B, C, D) = ", (A, B, C, D))
+end
+</code></pre>
+</div>
+</details>
+
+<div data-tytul="Wnioskowanie · dokładność wzoru" class="wnioskowanie">
+<p>
+<strong>Kiedy otrzymujemy dokładną pochodną?</strong> Dla wielomianu stopnia co najwyżej
+trzy wszystkie reszty są zerowe. Na przykład dla <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mi>x</mi><mn>3</mn></msup></mrow><annotation encoding="application/x-tex">f(x)=x^3</annotation></semantics></math>, w punkcie
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">x=1</annotation></semantics></math> i przy kroku <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">h=1</annotation></semantics></math>, odczyty <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mn>8</mn><mo>,</mo><mn>27</mn><mo>,</mo><mn>64</mn></mrow><annotation encoding="application/x-tex">1,8,27,64</annotation></semantics></math> dają
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>11</mn><mo>+</mo><mn>18</mn><mo>⋅</mo><mn>8</mn><mo>−</mo><mn>9</mn><mo>⋅</mo><mn>27</mn><mo>+</mo><mn>2</mn><mo>⋅</mo><mn>64</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>6</mn><mo>=</mo><mn>3</mn><mo>=</mo><msup><mi>f</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(-11+18\cdot 8-9\cdot 27+2\cdot 64)/6=3=f&#39;(1)</annotation></semantics></math>.
+To także wyjaśnia związek z <a href="#interpolacja-wielomianowa">interpolacją</a>. Jeśli przez cztery punkty
+poprowadzimy wykres wielomianu stopnia co najwyżej trzy, ten wzór daje
+dokładnie jego pochodną w pierwszym węźle.
+</p>
+
+<p>
+Dla ogólnej funkcji po porównaniu współczynników pozostaje błąd
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mrow><mi>+</mi><mo>,</mo><mn>4</mn></mrow></msub><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msup><mi>f</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>B</mi><msub><mi>R</mi><mn>1</mn></msub><mo>+</mo><mi>C</mi><msub><mi>R</mi><mn>2</mn></msub><mo>+</mo><mi>D</mi><msub><mi>R</mi><mn>3</mn></msub></mrow><annotation encoding="application/x-tex">D_{+,4}f(x)-f&#39;(x)=B R_1+C R_2+D R_3</annotation></semantics></math>. Jeśli <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math> ma ciągłą czwartą
+pochodną na ustalonym odcinku <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>x</mi><mo>,</mo><mi>b</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[x,b]</annotation></semantics></math>, gdzie <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>&gt;</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">b&gt;x</annotation></semantics></math>, to przy
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>→</mo><msup><mn>0</mn><mo>+</mo></msup></mrow><annotation encoding="application/x-tex">h\to0^+</annotation></semantics></math> każda reszta jest <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>h</mi><mn>4</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(h^4)</annotation></semantics></math>. Wagi zawierają czynnik <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>h</mi></mrow><annotation encoding="application/x-tex">1/h</annotation></semantics></math>,
+więc błąd wzoru jest <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>h</mi><mn>3</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(h^3)</annotation></semantics></math>.
+</p>
+
+</div>
+
+<p>
+<strong>Ta sama metoda dla dwóch punktów.</strong> Przyjmijmy teraz
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>f</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mi>A</mi><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>B</mi><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>+</mo><mi>h</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f&#39;(x)\approx A f(x)+B f(x+h)</annotation></semantics></math>. W rozwinięciu
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>+</mo><mi>h</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>h</mi><msup><mi>f</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>r</mi></mrow><annotation encoding="application/x-tex">f(x+h)=f(x)+h f&#39;(x)+r</annotation></semantics></math> litera <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math> oznacza resztę po wyrazie liniowym.
+Po zebraniu wyrazów dostajemy
+</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>B</mi><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>+</mo><mi>h</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo>+</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>h</mi><mi>B</mi><msup><mi>f</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>B</mi><mi>r</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">A f(x)+B f(x+h)=(A+B)f(x)+hB f&#39;(x)+B r.</annotation></semantics></math>
+<p>
+Tak jak poprzednio wymagamy <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>+</mo><mi>B</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">A+B=0</annotation></semantics></math> oraz <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mi>B</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">hB=1</annotation></semantics></math>. Dzieląc drugie
+równanie przez <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>, otrzymujemy układ
+</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>A</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>B</mi></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn><mi>/</mi><mi>h</mi></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\begin{pmatrix}1&amp;1\\0&amp;1\end{pmatrix}
+\begin{pmatrix}A\\B\end{pmatrix}
+=\begin{pmatrix}0\\1/h\end{pmatrix}.</annotation></semantics></math>
+<p>
+Stąd <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mi>−</mi><mn>1</mn><mi>/</mi><mi>h</mi></mrow><annotation encoding="application/x-tex">A=-1/h</annotation></semantics></math> i <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mn>1</mn><mi>/</mi><mi>h</mi></mrow><annotation encoding="application/x-tex">B=1/h</annotation></semantics></math>. Odzyskujemy <a href="#pochodne-problem">dwupunktowy wzór w przód</a>
+</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>f</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mfrac><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>+</mo><mi>h</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><mi>h</mi></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">f&#39;(x)\approx\frac{f(x+h)-f(x)}{h}.</annotation></semantics></math>
+<p>
+Dla <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mn>0.01</mn></mrow><annotation encoding="application/x-tex">h=0.01</annotation></semantics></math> wagi wynoszą <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>100</mn></mrow><annotation encoding="application/x-tex">-100</annotation></semantics></math> i <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>100</mn><annotation encoding="application/x-tex">100</annotation></semantics></math>, więc przybliżenie
+ma wartość <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>+</mo><mn>0.01</mn><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">100\bigl(f(x+0.01)-f(x)\bigr)</annotation></semantics></math>.
+</p>
+
+<details>
+<summary>Sprawdź w Julii wagi wzoru dwupunktowego</summary>
+<div class="org-src-container">
+<pre class="src src-julia" id="pochodne-kod-wagi-dwa"><code>using LinearAlgebra
+
+h = 1//100
+M = Rational{Int}[1 1; 0 1]
+Y = [0, 1/h]
+A, B = M \ Y
+println((A, B))
+</code></pre>
+</div>
+</details>
+</div>
+</section>
+<section id="outline-container-pochodne-program" class="outline-3">
+<h3 id="pochodne-program"><span class="section-number-3">9.5.</span> Przewidywanie i sprawdzenie w Julii</h3>
+<div class="outline-text-3" id="text-pochodne-program">
+<p>
+Program porównuje wzory w punkcie wewnętrznym, w którym dostępne są
+trzy wartości funkcji. Najpierw weźmy krok wymierny <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>100</mn></mrow><annotation encoding="application/x-tex">1/100</annotation></semantics></math>, aby
+sprawdzić przewidywania dla wielomianu w arytmetyce dokładnej.
+</p>
+
+<div class="org-src-container">
+<pre class="src src-julia" id="pochodne-kod-wzory"><code>function roznice(f, a, h)
+    h &gt; 0 || throw(ArgumentError("Krok musi być dodatni."))
+    lewa, srodek, prawa = f(a - h), f(a), f(a + h)
+    przyrost_prawy = prawa - srodek
+    przyrost_lewy = srodek - lewa
+    w_przod = przyrost_prawy / h
+    w_tyl = przyrost_lewy / h
+    centralna = (prawa - lewa) / (2h)
+    druga = (przyrost_prawy - przyrost_lewy) / h^2
+    return (; w_przod, w_tyl, centralna, druga)
+end
+
+h = 1//100
+r = roznice(x -&gt; x^3, 1, h)
+@assert r.w_przod == 3 + 3h + h^2
+@assert r.centralna == 3 + h^2
+@assert r.druga == 6
+</code></pre>
+</div>
+
+<p>
+Teraz weźmy <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi>ln</mi><mo>&#8289;</mo></mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">f(x)=\ln x</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">a=2</annotation></semantics></math>. Wartością odniesienia jest
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>f</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">f&#39;(2)=0.5</annotation></semantics></math>. Dla <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>h</mi><mo>&lt;</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">0&lt;h&lt;2</annotation></semantics></math> wszystkie węzły leżą w dziedzinie.
+Ponieważ <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>f</mi><mo>″</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mn>1</mn><mi>/</mi><msup><mi>x</mi><mn>2</mn></msup><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">f&#39;&#39;(x)=-1/x^2&lt;0</annotation></semantics></math>, wzór w przód w arytmetyce dokładnej
+zaniża wynik. Ponieważ <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>f</mi><mo>‴</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>2</mn><mi>/</mi><msup><mi>x</mi><mn>3</mn></msup><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">f&#39;&#39;&#39;(x)=2/x^3&gt;0</annotation></semantics></math>, wzór centralny go zawyża.
+Dla <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mn>0.01</mn></mrow><annotation encoding="application/x-tex">h=0.01</annotation></semantics></math> pierwszy daje około <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.49875415</mn><annotation encoding="application/x-tex">0.49875415</annotation></semantics></math>, drugi około <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.50000417</mn><annotation encoding="application/x-tex">0.50000417</annotation></semantics></math>.
+</p>
+
+<div id="pochodne-eksperyment" data-tytul="Sprawdzanie · błąd przy malejącym kroku" class="sprawdzenie">
+<p>
+Przed uruchomieniem programu przewidź, jak zmienią się oba błędy
+po pięciokrotnym zmniejszeniu <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>. Następnie sprawdź, do którego
+miejsca Twoje przewidywanie zgadza się z rachunkiem w <code>Float64</code>.
+Każda linia wydruku odpowiada jednemu krokowi z wykresu.
+</p>
+
+</div>
+
+<div class="org-src-container">
+<pre class="src src-julia" id="pochodne-kod-logarytm"><code>using Printf
+
+println(" k       krok h     błąd w przód   błąd centralny")
+for k in 0:24
+    krok = 0.1 / 5.0^k
+    wynik = roznice(log, 2.0, krok)
+    @printf("%2d   %10.4e    %10.4e     %10.4e\n", k, krok,
+            abs(wynik.w_przod - 0.5), abs(wynik.centralna - 0.5))
+end
+</code></pre>
+</div>
+
+<figure id="pochodne-wykres-bledu">
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="294" viewBox="0 0 520 294"
+     role="img" aria-labelledby="pochodne-wykres-tytul pochodne-wykres-opis">
+  <title id="pochodne-wykres-tytul">Błąd przybliżenia pochodnej logarytmu w punkcie 2</title>
+  <desc id="pochodne-wykres-opis">W każdym kolejnym kroku h maleje pięciokrotnie. Błąd centralny jest najmniejszy w kroku 6, około 5.7 razy 10 do potęgi minus 12. Błąd wzoru w przód osiąga około 2 razy 10 do potęgi minus 9 w krokach 10 i 11. W końcowych trzech krokach oba błędy wynoszą 0.5.</desc>
+  <g font-family="system-ui,sans-serif" font-size="16" fill="#25322e">
+    <path d="M64 17h31" fill="none" stroke="#196551" stroke-width="3"/>
+    <text x="103" y="23">w przód</text>
+    <path d="M223 17h31" fill="none" stroke="#8a5123" stroke-width="3" stroke-dasharray="6 4"/>
+    <text x="262" y="23">centralny</text>
+    <text x="12" y="54">Błąd bezwzględny</text>
+    <rect x="64" y="66" width="408" height="180" fill="#faf9f5"/>
+    <path d="M64 66h408 M64 111h408 M64 156h408 M64 201h408 M64 246h408"
+          fill="none" stroke="#cbd3cc"/>
+    <path d="M64 66v180h408" fill="none" stroke="#77847b"/>
+    <g text-anchor="end">
+      <text x="55" y="71">1</text><text x="55" y="116">10⁻³</text>
+      <text x="55" y="161">10⁻⁶</text><text x="55" y="206">10⁻⁹</text><text x="55" y="251">10⁻¹²</text>
+    </g>
+    <g text-anchor="middle">
+      <text x="64" y="266">0</text><text x="132" y="266">4</text><text x="200" y="266">8</text>
+      <text x="268" y="266">12</text><text x="336" y="266">16</text><text x="404" y="266">20</text>
+      <text x="472" y="266">24</text><text x="268" y="289">Numer kroku k</text>
+    </g>
+    <g fill="none" stroke-width="2.8" stroke-linejoin="round">
+      <polyline stroke="#196551"
+        points="64,94.8 81,105.1 98,115.5 115,126.0 132,136.5 149,147.0 166,157.5 183,167.9 200,178.4 217,187.1 234,196.5 251,196.5 268,170.4 285,154.8 302,143.7 319,136.3 336,126.8 353,120.0 370,120.0 387,97.3 404,82.7 421,70.5 438,70.5 455,70.5 472,70.5"/>
+      <polyline stroke="#8a5123" stroke-dasharray="6 4"
+        points="64,116.7 81,137.7 98,158.6 115,179.6 132,200.6 149,221.4 166,234.7 183,221.9 200,221.0 217,201.6 234,196.5 251,196.5 268,170.4 285,160.3 302,148.4 319,147.7 336,147.7 353,120.0 370,120.0 387,97.3 404,90.4 421,75.4 438,70.5 455,70.5 472,70.5"/>
+    </g>
+  </g>
+</svg>
+<figcaption>
+<p>
+Porównanie z <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>f</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">f&#39;(2)=0.5</annotation></semantics></math> dla <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mn>0.1</mn><mi>/</mi><msup><mn>5</mn><mi>k</mi></msup></mrow><annotation encoding="application/x-tex">h=0.1/5^k</annotation></semantics></math>. Równe odstępy na osi
+pionowej odpowiadają równym ilorazom błędów. W tych obliczeniach
+wzór centralny osiągnął najmniejszy błąd przy <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mn>6.4</mn><mo>⋅</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>6</mn></mrow></msup></mrow><annotation encoding="application/x-tex">h=6.4\cdot10^{-6}</annotation></semantics></math>.
+</p>
+</figcaption></figure>
+</div>
+</section>
+<section id="outline-container-pochodne-wyjasnienie" class="outline-3">
+<h3 id="pochodne-wyjasnienie"><span class="section-number-3">9.6.</span> Dlaczego mniejszy krok może dać gorszy wynik?</h3>
+<div class="outline-text-3" id="text-pochodne-wyjasnienie">
+<div id="pochodne-zaokraglenia" data-tytul="Wyjaśnianie · błąd obcięcia i błędy zaokrągleń" class="wyjasnienie">
+<p>
+Początkowo o błędzie wyniku decyduje błąd obcięcia. Przy pięciokrotnym
+zmniejszeniu kroku błąd wzoru w przód maleje w przybliżeniu pięciokrotnie,
+a centralnego — dwudziestopięciokrotnie. Przy dalszym zmniejszaniu
+kroku ta prawidłowość zanika.
+</p>
+
+<p>
+Skąd zmiana? Jeśli dwa odczyty są obarczone błędami <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mn>1</mn></msub><mo>,</mo><msub><mi>e</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">e_1,e_2</annotation></semantics></math>
+o modułach co najwyżej <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>δ</mi><annotation encoding="application/x-tex">\delta</annotation></semantics></math>, to błąd ich różnicy ma moduł
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><msub><mi>e</mi><mn>2</mn></msub><mo>−</mo><msub><mi>e</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">|</mo><mo>≤</mo><mn>2</mn><mi>δ</mi></mrow><annotation encoding="application/x-tex">\lvert e_2-e_1\rvert\leq 2\delta</annotation></semantics></math>. We wzorze w przód dzielimy
+tę różnicę przez <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>, a w centralnym przez <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>h</mi></mrow><annotation encoding="application/x-tex">2h</annotation></semantics></math>. Mniejszy krok
+wzmacnia zatem wpływ niedokładności odczytów. W programie zaokrągleniu podlegają również
+same argumenty. Od <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>22</mn></mrow><annotation encoding="application/x-tex">k=22</annotation></semantics></math> obie liczby <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>+</mo><mi>h</mi></mrow><annotation encoding="application/x-tex">2+h</annotation></semantics></math> i <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>−</mo><mi>h</mi></mrow><annotation encoding="application/x-tex">2-h</annotation></semantics></math> są zapisane
+w <code>Float64</code> jako <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2</mn><annotation encoding="application/x-tex">2</annotation></semantics></math>. Liczniki są wtedy zerowe i oba przybliżenia
+wynoszą <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>, choć dokładna pochodna wynosi <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.5</mn><annotation encoding="application/x-tex">0.5</annotation></semantics></math>.
+Odległość między reprezentowalnymi argumentami opisuje <a href="#dodatek-epsilon">dodatek o odstępie lokalnym</a>.
+</p>
+
+</div>
+
+<p>
+<strong>Nowy przypadek.</strong> Weź <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">|</mo><mi>x</mi><mo stretchy="false" form="prefix">|</mo></mrow><annotation encoding="application/x-tex">g(x)=|x|</annotation></semantics></math> i <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">a=0</annotation></semantics></math>. Przewidź wynik każdego
+z trzech wzorów na pierwszą pochodną. Czy z poprawnie obliczonego ilorazu
+centralnego można w tym przykładzie wnioskować o istnieniu pochodnej?
+</p>
+
+<details>
+<summary>Porównaj ilorazy jednostronne</summary>
+<p>
+Dla każdego <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">h&gt;0</annotation></semantics></math> iloraz w przód wynosi <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>, w tył <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math>,
+a centralny <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>. Granice jednostronne są różne, więc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>g</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">g&#39;(0)</annotation></semantics></math>
+nie istnieje. Symetria danych wystarcza do wyzerowania licznika
+centralnego. W Julii można to sprawdzić wywołaniem <code>roznice(abs, 0, 1//100)</code>.
+</p>
+</details>
+</div>
+</section>
+<section id="outline-container-pochodne-zrodla" class="outline-3">
+<h3 id="pochodne-zrodla"><span class="section-number-3">9.7.</span> Źródła</h3>
+<div class="outline-text-3" id="text-pochodne-zrodla">
+<ul class="org-ul">
+<li>M. Pierzchalski. Przykłady <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>x</mi><mn>2</mn></msup><annotation encoding="application/x-tex">x^2</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>x</mi><mn>3</mn></msup><annotation encoding="application/x-tex">x^3</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi>ln</mi><mo>&#8289;</mo></mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">\ln x</annotation></semantics></math> i konstrukcja wzoru czteropunktowego.
+<a href="https://is.umk.pl/~pierzcham/numerical/#org7dc6753"><i>Analiza numeryczna</i>, §6 „Obliczanie pochodnych”</a>.</li>
+<li>P. Walls. Dowody oszacowań błędu wzorów jednostronnych i centralnego na pierwszą pochodną.
+<a href="https://patrickwalls.github.io/mathematicalpython/differentiation/differentiation/#error-formulas"><i>Mathematical Python</i>, „Numerical Differentiation”, część „Error Formulas”</a>.</li>
+<li>L. Demanet. Wyprowadzenie błędu centralnego wzoru na drugą pochodną.
+<a href="https://math.mit.edu/icg/resources/teaching/18.330/18.330-Apr29.pdf#page=19"><i>Introduction to Numerical Analysis</i>, §2.2, s. 19</a>.</li>
+<li>T. A. Driscoll, R. J. Braun. Wagi wzorów i wpływ zaokrągleń w <i>Fundamentals of Numerical Computation</i>.
+<a href="https://fncbook.com/finitediffs/">§5.4, tabela 5.4.2</a> oraz <a href="https://fncbook.com/fd-converge/">§5.5, przykład 5.5.4</a>.</li>
+</ul>
+
+<div id="pochodne-stopka" class="stopka">
+<p>
+Metody numeryczne · Model matematyczny → metoda obliczeniowa → program
+</p>
+
 </div>
 </div>
 </section>

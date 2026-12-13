@@ -70,7 +70,7 @@ w hierarchii ustalimy przy opracowywaniu kolejnych części.
     - wielomian interpolacyjny w postaci potęgowej;
     - wielomian interpolacyjny Lagrange’a;
     - wielomian interpolacyjny Newtona.
-- Obliczanie pochodnych, w tym część ze źródłami.
+- Obliczanie pochodnych wraz ze źródłami — opracowane, wpis W-34.
 - Całkowanie:
   - podejście symboliczne;
   - całkowanie przez interpolację wielomianową;
@@ -1144,6 +1144,51 @@ W Julii sprawdzono oba warianty piątej pary, zgodność trzech postaci
 w 97 punktach i wartość interpolantu funkcji wykładniczej. Porównanie
 eksportów pozwoliło zachować skład wcześniejszych wzorów i kotwice.
 Przeglądarka zablokowała podgląd lokalnego HTML.
+
+** Opracowanie W-34 — obliczanie pochodnych, 12 grudnia 2026 r.
+
+Na polecenie autora dodano [[file:index.org::#obliczanie-pochodnych][rozdział „Obliczanie pochodnych”]] po interpolacji.
+Zakres metod i przykłady \(x^2\), \(x^3\) i \(\ln x\) pochodzą z §6 jego
+/Analizy numerycznej/. Punktem wyjścia są trzy odczyty i pytanie o nachylenie
+stycznej. Ten sam zestaw danych służy następnie do wyznaczenia drugiej pochodnej.
+Wersja do oceny autora.
+
+Oszacowania błędu rozdzielają dwie sytuacje. W arytmetyce dokładnej rząd
+wzoru wynika z rozwinięcia Taylora. W rachunku z zaokrągleniami zależność
+od kroku bada się osobno. W przykładzie czteropunktowym wagi wyznaczono
+z dokładności dla kolejnych jednomianów, a czynnik \(1/h\) pozostawiono
+we wzorze dla dowolnego kroku. Przypadek \(g(x)=|x|\) w zerze pozwala
+wrócić do założeń po otrzymaniu liczbowej wartości ilorazu centralnego.
+
+Wykonano trzy bloki Julii. Sprawdzono dokładne wyniki dla wielomianów,
+wagi wzoru jednostronnego oraz zgodność obu serii wykresu z 25 parami
+błędów obliczonych dla logarytmu. Kontrola eksportu, odsyłaczy i nawigacji
+przeszła pomyślnie. Porównanie eksportów wydzieliło nowy rozdział i jego
+pozycję w spisie, ponieważ lokalny Pandoc inaczej składa część dawnych
+wzorów. Obejrzano wykres w dwóch rozmiarach. Przeglądarka zablokowała
+podgląd całego lokalnego HTML.
+
+** Korekta W-35 — wyznaczanie wag wzoru czteropunktowego, 12 grudnia 2026 r.
+
+W [[file:index.org::#pochodne-cztery-punkty][części o czterech punktach po jednej stronie]] autor wskazał dwie niejasności.
+Pierwsze zdanie odnosiło się już do pierwszego węzła nowej tabeli, a przejście
+od czterech wielomianów do macierzy pomijało podstawienie odczytów do wzoru.
+W nowej redakcji przykład \(g(x)=(x-1)^2\) pokazuje osobno wartości funkcji
+w czterech węzłach i wartość pochodnej w pierwszym z nich. Następnie tabela
+prowadzi od tych samych czynności dla dowolnych \(a,h\) z \(h>0\) do układu
+na wagi. Rozpisanie ogólnego wielomianu wyjaśnia, dlaczego wystarczają cztery
+warunki. Podstawienia, wagi i wynik dla kombinacji czterech wielomianów
+sprawdzono w Julii w arytmetyce wymiernej.
+
+** Uzupełnienie W-36 — funkcje bazowe we wzorze Taylora, 12 grudnia 2026 r.
+
+Zgodnie z sugestią autora w [[file:index.org::#pochodne-cztery-punkty][części o wzorze czteropunktowym]] zestawiono funkcje
+z pierwszej kolumny tabeli ze współczynnikami wielomianu Taylora w węźle \(a\).
+Przykład kwadratowy pokazuje, jak z wartości \((x-a)^2\) w czterech węzłach
+wynika warunek usuwający składnik z \(f''(a)\). Analogicznie warunek liniowy
+zachowuje \(f'(a)\). Z ważonej sumy reszt wynika oszacowanie błędu \(O(h^3)\).
+W Julii na liczbach wymiernych sprawdzono działanie wag na wszystkie cztery
+składniki i zgodność błędu z ważoną sumą reszt dla wielomianu stopnia czwartego.
 
 * Wzorce do zatwierdzenia
 

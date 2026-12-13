@@ -6395,6 +6395,534 @@ Metody numeryczne · Model matematyczny → metoda obliczeniowa → program
 #+end_stopka
 
 
+* Obliczanie pochodnych
+:PROPERTIES:
+:CUSTOM_ID: obliczanie-pochodnych
+:CHAPTER_DESCRIPTION: Pierwsza i druga pochodna z wartości funkcji. Wzory różnicowe, ich dokładność i wybór kroku.
+:HTML_CONTAINER: section
+:HTML_CONTAINER_CLASS: book-chapter chapter-liniowe chapter-pochodne
+:END:
+
+#+attr_html: :class lead
+Znamy wartości funkcji w kilku punktach. Jak z tych liczb przybliżyć
+nachylenie stycznej w jednym z nich? Czy dwa bliższe punkty zawsze
+pozwalają wyznaczyć je dokładniej?
+
+** Od tabeli do nachylenia stycznej
+:PROPERTIES:
+:CUSTOM_ID: pochodne-problem
+:HTML_CONTAINER: section
+:END:
+
+Szukamy pierwszej pochodnej w punkcie \(a=1\). Do obliczeń mamy trzy odczyty.
+
+| \(x\)    |   0.99 | 1 |   1.01 |
+|----------+--------+---+--------|
+| \(f(x)\) | 0.9801 | 1 | 1.0201 |
+
+#+attr_html: :id pochodne-model :data-tytul Rozróżnienie · pochodna i iloraz różnicowy
+#+begin_rozroznienie
+W punkcie wewnętrznym dziedziny nachylenie stycznej określa granica
+\(f'(a)=\lim_{t\to 0}(f(a+t)-f(a))/t\), o ile istnieje.
+Z dwóch punktów tabeli wyznaczymy nachylenie *siecznej*. Jest to
+pochodna prostej interpolującej te dwa odczyty. Użyjemy jej jako
+przybliżenia \(f'(a)\). Tak wykorzystujemy [[#interpolacja-wielomianowa][interpolację]] do nowego zadania.
+#+end_rozroznienie
+
+Odległość między sąsiednimi węzłami nazywamy *krokiem* \(h>0\).
+Tutaj \(h=0.01\). Z punktu \(a\) możemy pójść w prawo albo w lewo.
+Trzecią sieczną poprowadzimy przez dwa skrajne punkty, odległe o \(2h\).
+Wszystkie trzy wzory przybliżają pochodną w tym samym punkcie \(a\).
+
+#+attr_html: :role region :aria-label Wzory różnicowe i ich wartości :tabindex 0
+#+begin_table-scroll
+| Iloraz różnicowy | Wzór dla kroku \(h\) | Wynik z tabeli |
+|------------------+----------------------+----------------|
+| W przód | \(D_+ f(a)=\dfrac{f(a+h)-f(a)}{h}\) | \(\dfrac{1.0201-1}{0.01}=2.01\) |
+| W tył | \(D_- f(a)=\dfrac{f(a)-f(a-h)}{h}\) | \(\dfrac{1-0.9801}{0.01}=1.99\) |
+| Centralny (symetryczny) | \(D_0 f(a)=\dfrac{f(a+h)-f(a-h)}{2h}\) | \(\dfrac{1.0201-0.9801}{0.02}=2\) |
+#+end_table-scroll
+
+Iloraz centralny jest średnią dwóch jednostronnych. Przy dodawaniu
+ich liczników składniki \(f(a)\) się znoszą. Na lewym końcu tabeli
+mamy do dyspozycji wzór w przód, na prawym — w tył.
+
+Sama tabela nie wyznacza jednoznacznie pochodnej funkcji w węźle.
+Tutaj dane otrzymano z funkcji \(f(x)=x^2\), więc do kontroli znamy
+\(f'(1)=2\). Dlaczego jeden z trzech wyników jest dokładny?
+
+** Od czego zależy błąd pierwszej pochodnej?
+:PROPERTIES:
+:CUSTOM_ID: pochodne-blad
+:HTML_CONTAINER: section
+:END:
+
+Przyjmijmy, że wartości funkcji w węzłach i działania arytmetyczne są dokładne.
+*Błędem obcięcia* (błędem odcięcia) nazywamy różnicę \(E_h=D f(a)-f'(a)\),
+gdzie \(D f(a)\) jest jednym z trzech przybliżeń z poprzedniej sekcji.
+
+#+attr_html: :id pochodne-dowod :data-tytul Badanie własności funkcji · przyrost funkcji a błąd ilorazu
+#+begin_wlasnosci
+*Iloraz w przód.* Gdy argument zmienia się z \(a\) na \(a+h\), przyrost na
+stycznej wynosi \(h f'(a)\). O ile różni się od niego przyrost funkcji
+\(f(a+h)-f(a)\)? Jeśli \(f''\) jest ciągła na \([a,a+h]\), wzór Taylora
+wokół \(a\) z resztą Lagrange’a daje
+\begin{equation*}
+f(a+h)=f(a)+h f'(a)+\frac{h^2}{2}f''(\xi_+),
+\qquad \xi_+\in(a,a+h).
+\end{equation*}
+Ostatni składnik jest właśnie różnicą tych przyrostów. Odejmujemy \(f(a)\)
+od obu stron i dzielimy przez \(h\). Po lewej otrzymujemy iloraz w przód,
+a po prawej szukaną pochodną i błąd przybliżenia
+\begin{equation*}
+D_+ f(a)=\frac{f(a+h)-f(a)}{h}
+=f'(a)+\underbrace{\frac{h}{2}f''(\xi_+)}_{E_h}.
+\end{equation*}
+
+*Iloraz w tył.* Tym razem przyrost argumentu wynosi \(-h\).
+Jeśli \(f''\) jest ciągła na \([a-h,a]\), to dla pewnego \(\xi_-\in(a-h,a)\)
+mamy
+\begin{equation*}
+f(a-h)=f(a)-h f'(a)+\frac{h^2}{2}f''(\xi_-).
+\end{equation*}
+W liczniku ilorazu w tył odejmujemy \(f(a-h)\) od \(f(a)\), więc reszta
+zmienia znak. Po podzieleniu przez \(h\) i odjęciu \(f'(a)\) otrzymujemy błąd
+\begin{equation*}
+E_h=D_- f(a)-f'(a)=\frac{f(a)-f(a-h)}{h}-f'(a)=-\frac{h}{2}f''(\xi_-).
+\end{equation*}
+
+*Iloraz centralny.* Co znika, gdy odejmujemy \(f(a-h)\) od \(f(a+h)\)?
+W dotychczasowych resztach druga pochodna występuje w dwóch różnych punktach.
+Rozwińmy obie wartości o jeden wyraz dalej, aby w obu wzorach pojawiło się
+\(f''(a)\). Jeśli \(f'''\) jest ciągła na \([a-h,a+h]\), otrzymujemy
+\begin{equation*}
+\begin{aligned}
+f(a+h)&=f(a)+h f'(a)+\frac{h^2}{2}f''(a)+\frac{h^3}{6}f'''(\eta_+),\\
+f(a-h)&=f(a)-h f'(a)+\frac{h^2}{2}f''(a)-\frac{h^3}{6}f'''(\eta_-),
+\end{aligned}
+\end{equation*}
+gdzie \(\eta_+\in(a,a+h)\) i \(\eta_-\in(a-h,a)\). Odejmujemy drugi
+wiersz od pierwszego. Składniki \(f(a)\) i \(h^2 f''(a)/2\) się znoszą,
+a składniki z pierwszą pochodną dają \(2h f'(a)\). Po podzieleniu różnicy
+przez \(2h\) błąd ilorazu centralnego jest iloczynem \(h^2/6\) i średniej
+arytmetycznej liczb \(f'''(\eta_-)\) i \(f'''(\eta_+)\). Ponieważ \(f'''\)
+jest ciągła, przyjmuje tę średnią w pewnym punkcie \(\xi\in[\eta_-,\eta_+]\).
+Otrzymujemy więc
+\begin{equation*}
+E_h=\frac{h^2}{6}f'''(\xi),\qquad \xi\in(a-h,a+h).
+\end{equation*}
+
+Do oszacowania błędu ilorazu jednostronnego wystarczy ograniczyć moduł
+drugiej pochodnej między jego węzłami. Dla ilorazu centralnego wystarczy
+ograniczyć moduł trzeciej pochodnej na \([a-h,a+h]\).
+#+end_wlasnosci
+
+Ciągłość odpowiedniej pochodnej na odcinku domkniętym zapewnia istnienie
+maksimum jej modułu. Zapis \(f\in C^r(I)\) oznacza, że funkcja ma na \(I\)
+ciągłe pochodne do rzędu \(r\) włącznie.
+
+#+attr_html: :id pochodne-oszacowania :data-tytul Twierdzenie · rząd dokładności
+#+begin_twierdzenie
+*Twierdzenie.* Niech \(h>0\), a \(I\) będzie odcinkiem od pierwszego do ostatniego
+węzła użytego w danym wzorze. Oznaczmy \(M_r=\max_{t\in I}|f^{(r)}(t)|\).
+
+- Jeśli \(f\in C^2(I)\), to dla każdego z dwóch wzorów jednostronnych
+  \(\lvert E_h\rvert\leq M_2 h/2\).
+- Jeśli \(f\in C^3(I)\), to dla wzoru centralnego
+  \(\lvert E_h\rvert\leq M_3 h^2/6\).
+#+end_twierdzenie
+
+Już z definicji pochodnej wynika, że jeśli istnieje \(f'(a)\), to przy
+\(h\to 0^+\) oba ilorazy jednostronne dążą do \(f'(a)\). Do tej samej
+granicy dąży ich średnia, czyli iloraz centralny. Założenia o wyższych
+pochodnych pozwalają dodatkowo określić tempo zbieżności. Jeśli są one
+spełnione w ustalonym otoczeniu \(a\), to błąd ilorazów jednostronnych
+jest \(O(h)\), a centralnego \(O(h^2)\). Zapis \(O(h^p)\) oznacza, że dla
+dostatecznie małych \(h>0\) moduł błędu jest ograniczony przez \(C h^p\)
+ze stałą \(C\) niezależną od \(h\).
+
+Wyprowadzenie oszacowań opiera się na rachunku P. Wallsa wskazanym w [[#pochodne-zrodla][źródłach]].
+
+#+attr_html: :id pochodne-wielomiany :data-tytul Wnioskowanie · sprawdzenie oszacowań i ich założeń
+#+begin_wnioskowanie
+Dla \(f(x)=x^2\) mamy \(f''(x)=2\) i \(f'''(x)=0\).
+Błędy w przód i w tył wynoszą więc dokładnie \(h\) i \(-h\), a błąd
+centralny jest zerowy przy każdym \(h>0\). To wyjaśnia wyniki z tabeli.
+Dla funkcji afinicznej \(f(x)=mx+b\) już \(f''=0\), więc każdy z trzech
+wzorów daje \(m\).
+
+Czy wzór centralny zachowa dokładność dla \(f(x)=x^3\)?
+W punkcie \(a=1\) mamy \(f'(1)=3\) i \(f'''(x)=6\). Rozwinięcie
+\((1+h)^3\) daje \(D_+ f(1)=3+3h+h^2\), a odejmowanie
+\((1-h)^3\) od \((1+h)^3\) daje \(D_0 f(1)=3+h^2\).
+Dla \(h=0.01\) przewidujemy odpowiednio \(3.0301\) i \(3.0001\).
+Po zmniejszeniu kroku o połowę błąd centralny zmaleje dokładnie czterokrotnie.
+
+Sama różniczkowalność dopuszcza wolniejszą zbieżność. Weźmy \(f(x)=x\sqrt{|x|}\).
+W punkcie \(a=0\) mamy \(f'(0)=\lim_{x\to 0} f(x)/x=\lim_{x\to 0}\sqrt{|x|}=0\).
+Ponieważ \(f(h)=h\sqrt{h}\) i \(f(-h)=-h\sqrt{h}\), każdy z trzech ilorazów
+wynosi \(\sqrt{h}\). Czterokrotne zmniejszenie kroku zmniejsza tu błąd dwukrotnie.
+#+end_wnioskowanie
+
+** Druga pochodna z tych samych trzech wartości
+:PROPERTIES:
+:CUSTOM_ID: pochodne-druga
+:HTML_CONTAINER: section
+:END:
+
+Pierwsza pochodna opisuje nachylenie, druga — tempo zmiany nachylenia.
+Wróćmy do dwóch sąsiednich odcinków z tabeli. Odejmijmy ich nachylenia
+i podzielmy różnicę przez odległość ich środków, równą \(h\).
+Otrzymujemy *centralny wzór na drugą pochodną*
+\begin{equation*}
+D_2 f(a)=\frac{D_+ f(a)-D_- f(a)}{h}
+=\frac{f(a+h)-2f(a)+f(a-h)}{h^2}.
+\end{equation*}
+Dla danych z tabeli otrzymujemy \((2.01-1.99)/0.01=2\), zgodnie z \(f''(1)=2\).
+
+#+attr_html: :id pochodne-druga-blad :data-tytul Wyprowadzenie · błąd wzoru na drugą pochodną
+#+begin_wyprowadzenie
+Załóżmy, że \(f\in C^4([a-h,a+h])\). Dodajmy rozwinięcia Taylora
+stopnia trzeciego dla \(f(a+h)\) i \(f(a-h)\) wokół \(a\).
+Znikają składniki z \(f'(a)\) i \(f'''(a)\). Po odjęciu \(2f(a)\)
+i podzieleniu przez \(h^2\) pozostaje
+\begin{equation*}
+D_2 f(a)-f''(a)=\frac{h^2}{24}
+\bigl(f^{(4)}(\xi_+)+f^{(4)}(\xi_-)\bigr),
+\end{equation*}
+gdzie \(\xi_+\in(a,a+h)\) i \(\xi_-\in(a-h,a)\). Stąd
+\(\lvert D_2 f(a)-f''(a)\rvert\leq M_4 h^2/12\).
+Wzór ma rząd dokładności dwa. Dla wielomianów stopnia co najwyżej trzy
+jest dokładny, bo ich czwarta pochodna znika. Ten rachunek wykorzystuje
+wyprowadzenie L. Demaneta podane w [[#pochodne-zrodla][źródłach]].
+#+end_wyprowadzenie
+
+Co zmienia się dla \(f(x)=x^4\)? W punkcie \(a=0\) mamy \(f''(0)=0\),
+natomiast \(D_2 f(0)=(h^4+h^4)/h^2=2h^2\).
+Dwukrotne zmniejszenie kroku zmniejsza tu błąd czterokrotnie.
+
+** Cztery punkty po jednej stronie
+:PROPERTIES:
+:CUSTOM_ID: pochodne-cztery-punkty
+:HTML_CONTAINER: section
+:END:
+
+We [[#pochodne-problem][wzorze w przód]] do przybliżenia \(f'(x)\) wystarczały dwie wartości funkcji.
+Co zyskujemy, jeśli znamy także \(f(x+2h)\) i \(f(x+3h)\)?
+Każdy odczyt pomnożymy przez osobny współczynnik, zwany *wagą*.
+Wagi dobierzemy, porównując wyrazy rozwinięć Taylora w punkcie \(x\).
+
+Tak samo można szukać wzoru na pochodną rzędu \(n\). Przy kroku \(h>0\)
+wybór węzłów daje trzy postacie przybliżenia. W każdym wierszu wagi
+\(c_j\) dobieramy osobno. Do przybliżenia pochodnej rzędu \(n\) potrzebujemy
+co najmniej \(n+1\) różnych węzłów.
+
+#+attr_html: :role region :aria-label Wzory wielopunktowe w przód, w tył i symetryczne :tabindex 0
+#+begin_table-scroll
+| Wzór | Liczba węzłów | Suma przybliżająca \(f^{(n)}(x)\) |
+|------+---------------+------------------------------------|
+| W przód | \(k+1\) | \(c_0 f(x)+c_1 f(x+h)+\cdots+c_k f(x+kh)\) |
+| W tył | \(k+1\) | \(c_0 f(x)+c_1 f(x-h)+\cdots+c_k f(x-kh)\) |
+| Symetryczny | \(2k+1\) | \(c_{-k}f(x-kh)+\cdots+c_0 f(x)+\cdots+c_k f(x+kh)\) |
+#+end_table-scroll
+
+W znanym już wzorze symetrycznym na pierwszą pochodną są trzy węzły,
+a waga środkowego odczytu \(f(x)\) wynosi zero.
+
+W każdym z tych trzech przypadków rozwijamy odczyty wokół \(x\) i dodajemy
+wyrazy przy tej samej pochodnej. Współczynnik przy \(f^{(n)}(x)\) ma
+wynosić \(1\), a przy pozostałych porównywanych wyrazach ma wynosić \(0\).
+
+#+attr_html: :data-tytul Wyprowadzenie · dobór wag z rozwinięć Taylora
+#+begin_wyprowadzenie
+*Pierwsza pochodna w przód z czterech punktów.* Dla ustalonego \(h>0\)
+szukamy wag \(A,B,C,D\) w przybliżeniu
+\begin{equation*}
+f'(x)\approx A f(x)+B f(x+h)+C f(x+2h)+D f(x+3h).
+\end{equation*}
+Chcemy uzyskać równość dla każdego wielomianu stopnia co najwyżej trzy.
+Rozwijamy więc odczyty wokół \(x\) do trzeciej potęgi kroku.
+Niech \(R_j\) oznacza resztę rozwinięcia dla odczytu \(f(x+jh)\).
+\begin{equation*}
+\begin{aligned}
+A f(x)    &= A f(x),\\
+B f(x+h)  &= B\bigl(f(x)+h f'(x)+\tfrac{h^2}{2}f''(x)+\tfrac{h^3}{6}f'''(x)+R_1\bigr),\\
+C f(x+2h) &= C\bigl(f(x)+2h f'(x)+\tfrac{4h^2}{2}f''(x)+\tfrac{8h^3}{6}f'''(x)+R_2\bigr),\\
+D f(x+3h) &= D\bigl(f(x)+3h f'(x)+\tfrac{9h^2}{2}f''(x)+\tfrac{27h^3}{6}f'''(x)+R_3\bigr).
+\end{aligned}
+\end{equation*}
+
+*Co ma zostać po dodaniu tych czterech wierszy?* Przy \(f'(x)\) dostajemy
+\(Bh+2Ch+3Dh\). Chcemy otrzymać \(1\cdot f'(x)\), więc ta suma musi
+wynosić \(1\). Współczynniki przy \(f(x)\), \(f''(x)\) i \(f'''(x)\)
+muszą się zerować. Stąd cztery równania
+\begin{equation*}
+\begin{aligned}
+A+B+C+D                  &=0 && \text{przy } f(x),\\
+h(B+2C+3D)               &=1 && \text{przy } f'(x),\\
+\tfrac{h^2}{2}(B+4C+9D)  &=0 && \text{przy } f''(x),\\
+\tfrac{h^3}{6}(B+8C+27D) &=0 && \text{przy } f'''(x).
+\end{aligned}
+\end{equation*}
+Dzielimy drugie równanie przez \(h\), trzecie przez \(h^2\), a czwarte
+przez \(h^3\). W postaci macierzowej otrzymujemy
+\begin{equation*}
+\begin{pmatrix}
+1&1&1&1\\
+0&1&2&3\\
+0&\tfrac12&2&\tfrac92\\
+0&\tfrac16&\tfrac43&\tfrac{27}{6}
+\end{pmatrix}
+\begin{pmatrix}A\\B\\C\\D\end{pmatrix}
+=
+\begin{pmatrix}0\\1/h\\0\\0\end{pmatrix}.
+\end{equation*}
+
+Rozwiązanie dla \(h=1\) to \((-11/6,\,3,\,-3/2,\,1/3)\). Dla dowolnego
+\(h>0\) macierz jest ta sama, a prawą stronę mnożymy przez \(1/h\).
+Przez ten sam czynnik mnożymy więc każdą z czterech wag.
+
+| \(h\) | \(A\) | \(B\) | \(C\) | \(D\) |
+|-------+-------+-------+-------+-------|
+| \(1\)    | \(-11/6\)  | \(3\)   | \(-3/2\) | \(1/3\) |
+| \(0.01\) | \(-550/3\) | \(300\) | \(-150\) | \(100/3\) |
+
+Po wyłączeniu wspólnego czynnika otrzymujemy wzór dla dowolnego kroku
+\begin{equation*}
+f'(x)\approx D_{+,4}f(x)
+=\frac{-11f(x)+18f(x+h)-9f(x+2h)+2f(x+3h)}{6h}.
+\end{equation*}
+#+end_wyprowadzenie
+
+#+begin_details
+#+HTML: <summary>Rozwiąż układ w Julii dla obu kroków</summary>
+Zapis =1//100= oznacza w Julii dokładną liczbę wymierną \(1/100\).
+Polecenie =M \ Y= rozwiązuje układ z macierzą \(M\) i prawą stroną \(Y\).
+
+#+name: pochodne-kod-wagi
+#+begin_src julia :exports code :eval no
+using LinearAlgebra
+
+M = Rational{Int}[
+    1  1     1     1
+    0  1     2     3
+    0  1//2  2     9//2
+    0  1//6  4//3  27//6
+]
+for h in (1//1, 1//100)
+    Y = [0, 1/h, 0, 0]
+    A, B, C, D = M \ Y
+    println("h = ", h, "    (A, B, C, D) = ", (A, B, C, D))
+end
+#+end_src
+#+end_details
+
+#+attr_html: :data-tytul Wnioskowanie · dokładność wzoru
+#+begin_wnioskowanie
+*Kiedy otrzymujemy dokładną pochodną?* Dla wielomianu stopnia co najwyżej
+trzy wszystkie reszty są zerowe. Na przykład dla \(f(x)=x^3\), w punkcie
+\(x=1\) i przy kroku \(h=1\), odczyty \(1,8,27,64\) dają
+\((-11+18\cdot 8-9\cdot 27+2\cdot 64)/6=3=f'(1)\).
+To także wyjaśnia związek z [[#interpolacja-wielomianowa][interpolacją]]. Jeśli przez cztery punkty
+poprowadzimy wykres wielomianu stopnia co najwyżej trzy, ten wzór daje
+dokładnie jego pochodną w pierwszym węźle.
+
+Dla ogólnej funkcji po porównaniu współczynników pozostaje błąd
+\(D_{+,4}f(x)-f'(x)=B R_1+C R_2+D R_3\). Jeśli \(f\) ma ciągłą czwartą
+pochodną na ustalonym odcinku \([x,b]\), gdzie \(b>x\), to przy
+\(h\to0^+\) każda reszta jest \(O(h^4)\). Wagi zawierają czynnik \(1/h\),
+więc błąd wzoru jest \(O(h^3)\).
+#+end_wnioskowanie
+
+*Ta sama metoda dla dwóch punktów.* Przyjmijmy teraz
+\(f'(x)\approx A f(x)+B f(x+h)\). W rozwinięciu
+\(f(x+h)=f(x)+h f'(x)+r\) litera \(r\) oznacza resztę po wyrazie liniowym.
+Po zebraniu wyrazów dostajemy
+\begin{equation*}
+A f(x)+B f(x+h)=(A+B)f(x)+hB f'(x)+B r.
+\end{equation*}
+Tak jak poprzednio wymagamy \(A+B=0\) oraz \(hB=1\). Dzieląc drugie
+równanie przez \(h\), otrzymujemy układ
+\begin{equation*}
+\begin{pmatrix}1&1\\0&1\end{pmatrix}
+\begin{pmatrix}A\\B\end{pmatrix}
+=\begin{pmatrix}0\\1/h\end{pmatrix}.
+\end{equation*}
+Stąd \(A=-1/h\) i \(B=1/h\). Odzyskujemy [[#pochodne-problem][dwupunktowy wzór w przód]]
+\begin{equation*}
+f'(x)\approx\frac{f(x+h)-f(x)}{h}.
+\end{equation*}
+Dla \(h=0.01\) wagi wynoszą \(-100\) i \(100\), więc przybliżenie
+ma wartość \(100\bigl(f(x+0.01)-f(x)\bigr)\).
+
+#+begin_details
+#+HTML: <summary>Sprawdź w Julii wagi wzoru dwupunktowego</summary>
+#+name: pochodne-kod-wagi-dwa
+#+begin_src julia :exports code :eval no
+using LinearAlgebra
+
+h = 1//100
+M = Rational{Int}[1 1; 0 1]
+Y = [0, 1/h]
+A, B = M \ Y
+println((A, B))
+#+end_src
+#+end_details
+
+** Przewidywanie i sprawdzenie w Julii
+:PROPERTIES:
+:CUSTOM_ID: pochodne-program
+:HTML_CONTAINER: section
+:END:
+
+Program porównuje wzory w punkcie wewnętrznym, w którym dostępne są
+trzy wartości funkcji. Najpierw weźmy krok wymierny \(1/100\), aby
+sprawdzić przewidywania dla wielomianu w arytmetyce dokładnej.
+
+#+name: pochodne-kod-wzory
+#+begin_src julia
+function roznice(f, a, h)
+    h > 0 || throw(ArgumentError("Krok musi być dodatni."))
+    lewa, srodek, prawa = f(a - h), f(a), f(a + h)
+    przyrost_prawy = prawa - srodek
+    przyrost_lewy = srodek - lewa
+    w_przod = przyrost_prawy / h
+    w_tyl = przyrost_lewy / h
+    centralna = (prawa - lewa) / (2h)
+    druga = (przyrost_prawy - przyrost_lewy) / h^2
+    return (; w_przod, w_tyl, centralna, druga)
+end
+
+h = 1//100
+r = roznice(x -> x^3, 1, h)
+@assert r.w_przod == 3 + 3h + h^2
+@assert r.centralna == 3 + h^2
+@assert r.druga == 6
+#+end_src
+
+Teraz weźmy \(f(x)=\ln x\), \(a=2\). Wartością odniesienia jest
+\(f'(2)=0.5\). Dla \(0<h<2\) wszystkie węzły leżą w dziedzinie.
+Ponieważ \(f''(x)=-1/x^2<0\), wzór w przód w arytmetyce dokładnej
+zaniża wynik. Ponieważ \(f'''(x)=2/x^3>0\), wzór centralny go zawyża.
+Dla \(h=0.01\) pierwszy daje około \(0.49875415\), drugi około \(0.50000417\).
+
+#+attr_html: :id pochodne-eksperyment :data-tytul Sprawdzanie · błąd przy malejącym kroku
+#+begin_sprawdzenie
+Przed uruchomieniem programu przewidź, jak zmienią się oba błędy
+po pięciokrotnym zmniejszeniu \(h\). Następnie sprawdź, do którego
+miejsca Twoje przewidywanie zgadza się z rachunkiem w =Float64=.
+Każda linia wydruku odpowiada jednemu krokowi z wykresu.
+#+end_sprawdzenie
+
+#+name: pochodne-kod-logarytm
+#+begin_src julia
+using Printf
+
+println(" k       krok h     błąd w przód   błąd centralny")
+for k in 0:24
+    krok = 0.1 / 5.0^k
+    wynik = roznice(log, 2.0, krok)
+    @printf("%2d   %10.4e    %10.4e     %10.4e\n", k, krok,
+            abs(wynik.w_przod - 0.5), abs(wynik.centralna - 0.5))
+end
+#+end_src
+
+#+HTML: <figure id="pochodne-wykres-bledu">
+#+begin_export html
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="294" viewBox="0 0 520 294"
+     role="img" aria-labelledby="pochodne-wykres-tytul pochodne-wykres-opis">
+  <title id="pochodne-wykres-tytul">Błąd przybliżenia pochodnej logarytmu w punkcie 2</title>
+  <desc id="pochodne-wykres-opis">W każdym kolejnym kroku h maleje pięciokrotnie. Błąd centralny jest najmniejszy w kroku 6, około 5.7 razy 10 do potęgi minus 12. Błąd wzoru w przód osiąga około 2 razy 10 do potęgi minus 9 w krokach 10 i 11. W końcowych trzech krokach oba błędy wynoszą 0.5.</desc>
+  <g font-family="system-ui,sans-serif" font-size="16" fill="#25322e">
+    <path d="M64 17h31" fill="none" stroke="#196551" stroke-width="3"/>
+    <text x="103" y="23">w przód</text>
+    <path d="M223 17h31" fill="none" stroke="#8a5123" stroke-width="3" stroke-dasharray="6 4"/>
+    <text x="262" y="23">centralny</text>
+    <text x="12" y="54">Błąd bezwzględny</text>
+    <rect x="64" y="66" width="408" height="180" fill="#faf9f5"/>
+    <path d="M64 66h408 M64 111h408 M64 156h408 M64 201h408 M64 246h408"
+          fill="none" stroke="#cbd3cc"/>
+    <path d="M64 66v180h408" fill="none" stroke="#77847b"/>
+    <g text-anchor="end">
+      <text x="55" y="71">1</text><text x="55" y="116">10⁻³</text>
+      <text x="55" y="161">10⁻⁶</text><text x="55" y="206">10⁻⁹</text><text x="55" y="251">10⁻¹²</text>
+    </g>
+    <g text-anchor="middle">
+      <text x="64" y="266">0</text><text x="132" y="266">4</text><text x="200" y="266">8</text>
+      <text x="268" y="266">12</text><text x="336" y="266">16</text><text x="404" y="266">20</text>
+      <text x="472" y="266">24</text><text x="268" y="289">Numer kroku k</text>
+    </g>
+    <g fill="none" stroke-width="2.8" stroke-linejoin="round">
+      <polyline stroke="#196551"
+        points="64,94.8 81,105.1 98,115.5 115,126.0 132,136.5 149,147.0 166,157.5 183,167.9 200,178.4 217,187.1 234,196.5 251,196.5 268,170.4 285,154.8 302,143.7 319,136.3 336,126.8 353,120.0 370,120.0 387,97.3 404,82.7 421,70.5 438,70.5 455,70.5 472,70.5"/>
+      <polyline stroke="#8a5123" stroke-dasharray="6 4"
+        points="64,116.7 81,137.7 98,158.6 115,179.6 132,200.6 149,221.4 166,234.7 183,221.9 200,221.0 217,201.6 234,196.5 251,196.5 268,170.4 285,160.3 302,148.4 319,147.7 336,147.7 353,120.0 370,120.0 387,97.3 404,90.4 421,75.4 438,70.5 455,70.5 472,70.5"/>
+    </g>
+  </g>
+</svg>
+#+end_export
+#+HTML: <figcaption>
+Porównanie z \(f'(2)=0.5\) dla \(h=0.1/5^k\). Równe odstępy na osi
+pionowej odpowiadają równym ilorazom błędów. W tych obliczeniach
+wzór centralny osiągnął najmniejszy błąd przy \(h=6.4\cdot10^{-6}\).
+#+HTML: </figcaption></figure>
+
+** Dlaczego mniejszy krok może dać gorszy wynik?
+:PROPERTIES:
+:CUSTOM_ID: pochodne-wyjasnienie
+:HTML_CONTAINER: section
+:END:
+
+#+attr_html: :id pochodne-zaokraglenia :data-tytul Wyjaśnianie · błąd obcięcia i błędy zaokrągleń
+#+begin_wyjasnienie
+Początkowo o błędzie wyniku decyduje błąd obcięcia. Przy pięciokrotnym
+zmniejszeniu kroku błąd wzoru w przód maleje w przybliżeniu pięciokrotnie,
+a centralnego — dwudziestopięciokrotnie. Przy dalszym zmniejszaniu
+kroku ta prawidłowość zanika.
+
+Skąd zmiana? Jeśli dwa odczyty są obarczone błędami \(e_1,e_2\)
+o modułach co najwyżej \(\delta\), to błąd ich różnicy ma moduł
+\(\lvert e_2-e_1\rvert\leq 2\delta\). We wzorze w przód dzielimy
+tę różnicę przez \(h\), a w centralnym przez \(2h\). Mniejszy krok
+wzmacnia zatem wpływ niedokładności odczytów. W programie zaokrągleniu podlegają również
+same argumenty. Od \(k=22\) obie liczby \(2+h\) i \(2-h\) są zapisane
+w =Float64= jako \(2\). Liczniki są wtedy zerowe i oba przybliżenia
+wynoszą \(0\), choć dokładna pochodna wynosi \(0.5\).
+Odległość między reprezentowalnymi argumentami opisuje [[#dodatek-epsilon][dodatek o odstępie lokalnym]].
+#+end_wyjasnienie
+
+*Nowy przypadek.* Weź \(g(x)=|x|\) i \(a=0\). Przewidź wynik każdego
+z trzech wzorów na pierwszą pochodną. Czy z poprawnie obliczonego ilorazu
+centralnego można w tym przykładzie wnioskować o istnieniu pochodnej?
+
+#+begin_details
+#+HTML: <summary>Porównaj ilorazy jednostronne</summary>
+Dla każdego \(h>0\) iloraz w przód wynosi \(1\), w tył \(-1\),
+a centralny \(0\). Granice jednostronne są różne, więc \(g'(0)\)
+nie istnieje. Symetria danych wystarcza do wyzerowania licznika
+centralnego. W Julii można to sprawdzić wywołaniem =roznice(abs, 0, 1//100)=.
+#+end_details
+
+** Źródła
+:PROPERTIES:
+:CUSTOM_ID: pochodne-zrodla
+:HTML_CONTAINER: section
+:END:
+
+- M. Pierzchalski. Przykłady \(x^2\), \(x^3\), \(\ln x\) i konstrukcja wzoru czteropunktowego.
+  [[https://is.umk.pl/~pierzcham/numerical/#org7dc6753][/Analiza numeryczna/, §6 „Obliczanie pochodnych”]].
+- P. Walls. Dowody oszacowań błędu wzorów jednostronnych i centralnego na pierwszą pochodną.
+  [[https://patrickwalls.github.io/mathematicalpython/differentiation/differentiation/#error-formulas][/Mathematical Python/, „Numerical Differentiation”, część „Error Formulas”]].
+- L. Demanet. Wyprowadzenie błędu centralnego wzoru na drugą pochodną.
+  [[https://math.mit.edu/icg/resources/teaching/18.330/18.330-Apr29.pdf#page=19][/Introduction to Numerical Analysis/, §2.2, s. 19]].
+- T. A. Driscoll, R. J. Braun. Wagi wzorów i wpływ zaokrągleń w /Fundamentals of Numerical Computation/.
+  [[https://fncbook.com/finitediffs/][§5.4, tabela 5.4.2]] oraz [[https://fncbook.com/fd-converge/][§5.5, przykład 5.5.4]].
+
+#+attr_html: :id pochodne-stopka
+#+begin_stopka
+Metody numeryczne · Model matematyczny → metoda obliczeniowa → program
+#+end_stopka
+
 * Dodatek: arytmetyka komputerowa — pogłębienie
 :PROPERTIES:
 :CUSTOM_ID: dodatek-arytmetyka
