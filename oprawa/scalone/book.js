@@ -1865,13 +1865,109 @@ function accumulation(p, d, count = 16) {
     return model;
   }
 
+  function pochodneModule(chapter) {
+    function quadraticLines(a, h, mode) {
+      const tangentSlope = 2 * a;
+      const slopeError = { przod: h, tyl: -h, centralny: 0 }[mode];
+      const secantSlope = tangentSlope + slopeError;
+      // Sieczna centralna jest równoległa do stycznej i przechodzi o h² wyżej.
+      const secantAtA = a * a + (mode === "centralny" ? h * h : 0);
+      return {
+        tangentSlope, secantSlope, slopeError,
+        tangent: x => a * a + tangentSlope * (x - a),
+        secant: x => secantAtA + secantSlope * (x - a)
+      };
+    }
+
+    const model = { quadraticLines };
+    const figure = chapter && chapter.querySelector("#pochodne-taylor");
+    if (!figure) return model;
+    const controls = figure.querySelector(".pochodne-sterowanie");
+    const aInput = figure.querySelector("#pochodne-taylor-a");
+    const hInput = figure.querySelector("#pochodne-taylor-h");
+    const point = figure.querySelector("[data-punkt-a]");
+    const groups = figure.querySelectorAll("[data-wezel]");
+    const captions = figure.querySelectorAll("[data-wariant]");
+    // Ta sama skala w trzech widokach oraz w początkowym SVG w źródle Org.
+    const px = x => 260 + 100 * x;
+    const py = y => 212 - 44 * y;
+    const format = value => String(Number(value.toFixed(4))).replace("-", "−");
+
+    function difference(label, first, second, result) {
+      const subtrahend = format(second);
+      const term = subtrahend.startsWith("−") ? "(" + subtrahend + ")" : subtrahend;
+      return label + " = " + format(first) + " − " + term + " = " + format(result);
+    }
+
+    function drawLine(name, fn) {
+      const line = figure.querySelector('[data-prosta="' + name + '"]');
+      line.setAttribute("y1", py(fn(-2.25)));
+      line.setAttribute("y2", py(fn(2.25)));
+    }
+
+    function render() {
+      const a = aInput.valueAsNumber, h = hInput.valueAsNumber;
+      const mode = controls.querySelector("input:checked").value;
+      const lines = quadraticLines(a, h, mode);
+      const remainder = h * h;
+      figure.querySelector('[data-liczba="a"]').textContent = format(a);
+      figure.querySelector('[data-liczba="h"]').textContent = format(h);
+      drawLine("styczna", lines.tangent);
+      drawLine("sieczna", lines.secant);
+      point.setAttribute("transform", "translate(" + px(a) + " 0)");
+      point.querySelector("path").setAttribute("d", "M0 " + py(a * a) + "V268");
+      point.querySelector("circle").setAttribute("cy", py(a * a));
+
+      const descriptions = [];
+      for (const group of groups) {
+        const side = Number(group.dataset.wezel);
+        const isLeft = side < 0;
+        const active = mode === "centralny" || mode === (isLeft ? "tyl" : "przod");
+        const readout = figure.querySelector('[data-reszta="' + side + '"]');
+        readout.hidden = !active;
+        group.setAttribute("display", active ? "inline" : "none");
+        if (!active) continue;
+        const x = a + side * h;
+        const actual = x * x, linear = lines.tangent(x);
+        const yCurve = py(actual), yTangent = py(linear);
+        group.setAttribute("transform", "translate(" + px(x) + " 0)");
+        group.querySelector("[data-rzut]").setAttribute("d", "M0 " + yCurve + "V268");
+        group.querySelector("[data-odcinek]").setAttribute("d", "M0 " + yCurve + "V" + yTangent);
+        group.querySelector("[data-funkcja]").setAttribute("cy", yCurve);
+        group.querySelector("[data-styczna]").setAttribute("cy", yTangent);
+        const label = group.querySelector("[data-h2]");
+        label.setAttribute("y", (yCurve + yTangent) / 2 + 5);
+        label.setAttribute("visibility", yTangent - yCurve >= 12 ? "visible" : "hidden");
+        readout.textContent = difference(isLeft ? "R₋" : "R₊", actual, linear, remainder);
+        descriptions.push("Przy x = " + format(x) + " parabola ma wartość " +
+          format(actual) + ", a styczna " + format(linear) + ".");
+      }
+
+      figure.querySelector("[data-blad]").textContent =
+        difference("Eₕ", lines.secantSlope, lines.tangentSlope, lines.slopeError);
+      for (const caption of captions) caption.hidden = caption.dataset.wariant !== mode;
+      figure.querySelector("#pochodne-taylor-opis").textContent =
+        "Punkt styczności dla a = " + format(a) + ", krok h = " + format(h) + ". " +
+        descriptions.join(" ") + " Nachylenie siecznej wynosi " + format(lines.secantSlope) +
+        ", a stycznej " + format(lines.tangentSlope) + ".";
+    }
+
+    aInput.addEventListener("input", render);
+    hInput.addEventListener("input", render);
+    controls.querySelector(".pochodne-wybor").addEventListener("change", render);
+    render();
+    controls.hidden = false;
+    return model;
+  }
+
   function buildModules() {
     const factories = {
       cel: celModule,
       arytmetyka: arytmetykaModule,
       pierwiastki: pierwiastkiModule,
       nieliniowe: nielinioweModule,
-      interpolacja: interpolacjaModule
+      interpolacja: interpolacjaModule,
+      pochodne: pochodneModule
     };
     for (const [name, factory] of Object.entries(factories)) {
       const chapter = nativeDocument ? nativeDocument.querySelector(".chapter-" + name) : null;

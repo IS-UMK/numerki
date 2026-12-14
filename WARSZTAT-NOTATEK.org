@@ -1190,6 +1190,18 @@ zachowuje \(f'(a)\). Z ważonej sumy reszt wynika oszacowanie błędu \(O(h^3)\)
 W Julii na liczbach wymiernych sprawdzono działanie wag na wszystkie cztery
 składniki i zgodność błędu z ważoną sumą reszt dla wielomianu stopnia czwartego.
 
+** Uzupełnienie W-37 — reszta Taylora a błąd nachylenia, 14 grudnia 2026 r.
+
+Autor poprosił, aby na przykładzie \(f(x)=x^2\) pokazać na wykresie styczną,
+resztę Taylora po obu stronach punktu \(a\) i błąd ilorazu centralnego.
+W [[file:index.org::#pochodne-blad][sekcji o błędzie pierwszej pochodnej]] student wybiera jedną sieczną. Dzięki temu
+w wariancie centralnym widać oba pionowe odstępy \(h^2\) i równoległość
+siecznej do stycznej. Pod wykresem można odczytać resztę i błąd nachylenia
+również wtedy, gdy odstęp jest mniejszy niż piksel.
+
+Sprawdzono odczyty, położenie punktów i nachylenie siecznej dla wszystkich
+2700 ustawień. Wykres obejrzano w dwóch szerokościach.
+
 * Wzorce do zatwierdzenia
 
 W sekcji o bisekcji zatwierdzono trzy opisane wyżej dopracowania.

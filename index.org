@@ -6517,6 +6517,109 @@ drugiej pochodnej między jego węzłami. Dla ilorazu centralnego wystarczy
 ograniczyć moduł trzeciej pochodnej na \([a-h,a+h]\).
 #+end_wlasnosci
 
+*Jak odczytać resztę Taylora z wykresu?* Dla \(f(x)=x^2\) mamy
+\(f'(a)=2a\). Zachowując w rozwinięciu Taylora wartość funkcji i wyraz
+z pierwszą pochodną, otrzymujemy równanie stycznej do paraboli w punkcie
+\((a,a^2)\)
+\begin{equation*}
+y=T_1(x)=f(a)+f'(a)(x-a)=a^2+2a(x-a).
+\end{equation*}
+Pionowy odstęp między parabolą a styczną jest równy reszcie
+\(f(x)-T_1(x)=(x-a)^2\). Przy \(x=a+h\) wynosi więc \(h^2\),
+a przy \(x=a-h\) wynosi \((-h)^2=h^2\). Skąd zatem różne błędy
+nachylenia siecznej?
+
+#+HTML: <figure id="pochodne-taylor" class="visual">
+#+begin_export html
+<div class="pochodne-sterowanie" hidden>
+  <fieldset class="pochodne-wybor">
+    <legend>Iloraz różnicowy</legend>
+    <label><input type="radio" name="pochodne-iloraz" value="przod" checked> W przód</label>
+    <label><input type="radio" name="pochodne-iloraz" value="tyl"> W tył</label>
+    <label><input type="radio" name="pochodne-iloraz" value="centralny"> Centralny</label>
+  </fieldset>
+  <div class="pochodne-suwaki">
+    <div><label for="pochodne-taylor-a">Punkt rozwinięcia <i>a</i></label><span data-liczba="a" aria-hidden="true">1</span>
+      <input id="pochodne-taylor-a" type="range" min="-1" max="1" step="0.25" value="1"></div>
+    <div><label for="pochodne-taylor-h">Krok <i>h</i></label><span data-liczba="h" aria-hidden="true">1</span>
+      <input id="pochodne-taylor-h" type="range" min="0.01" max="1" step="0.01" value="1"></div>
+  </div>
+</div>
+<noscript><p>Iloraz w przód dla a = 1 i h = 1.</p></noscript>
+<div class="legend pochodne-legenda">
+  <span><i></i>Parabola y = x²</span><span><i class="green"></i>Styczna T₁</span>
+  <span><i class="dashed blue"></i>Sieczna</span><span><i class="pochodne-znak-reszty"></i>Reszta h²</span>
+</div>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 310" role="img"
+     aria-labelledby="pochodne-taylor-tytul pochodne-taylor-opis">
+  <title id="pochodne-taylor-tytul">Parabola, styczna i sieczna</title>
+  <desc id="pochodne-taylor-opis">Iloraz w przód dla a = 1 i h = 1. Przy x = 2 parabola ma wartość 4, a styczna 3. Nachylenie siecznej wynosi 3, a stycznej 2.</desc>
+  <defs><clipPath id="pochodne-taylor-pole"><rect x="35" y="16" width="450" height="252"/></clipPath></defs>
+  <g fill="none" stroke="#e0e5df" stroke-width="1">
+    <path d="M60 16V268 M160 16V268 M360 16V268 M460 16V268 M35 256H485 M35 168H485 M35 124H485 M35 80H485 M35 36H485"/>
+    <path d="M35 212H485 M260 16V268" stroke="#9aa89f"/>
+  </g>
+  <g fill="#58665e" font-family="system-ui, sans-serif" font-size="12">
+    <g text-anchor="end">
+      <text x="28" y="260">−1</text><text x="28" y="216">0</text><text x="28" y="172">1</text>
+      <text x="28" y="128">2</text><text x="28" y="84">3</text><text x="28" y="40">4</text>
+    </g>
+    <g text-anchor="middle">
+      <text x="60" y="283">−2</text><text x="160" y="283">−1</text><text x="260" y="283">0</text>
+      <text x="360" y="283">1</text><text x="460" y="283">2</text>
+    </g>
+    <g font-style="italic"><text x="491" y="216">x</text><text x="268" y="16">y</text></g>
+  </g>
+  <g fill="none" clip-path="url(#pochodne-taylor-pole)">
+    <path d="M35 -10.75 Q260 434.75 485 -10.75" stroke="#25322e" stroke-width="3"/>
+    <line data-prosta="styczna" x1="35" y1="454" x2="485" y2="58" stroke="#196551" stroke-width="2.4"/>
+    <line data-prosta="sieczna" x1="35" y1="597" x2="485" y2="3" stroke="#305a82" stroke-width="2.4" stroke-dasharray="7 5"/>
+  </g>
+  <g font-family="Georgia, serif" font-size="16" font-style="italic" fill="#25322e">
+    <g data-wezel="-1" transform="translate(160 0)" display="none">
+      <path data-rzut="" d="M0 212V268" fill="none" stroke="#9aa89f" stroke-dasharray="2 4"/>
+      <path data-odcinek="" d="M0 212V256" fill="none" stroke="#a24435" stroke-width="3.5"/>
+      <circle data-funkcja="" cy="212" r="3.8"/><circle data-styczna="" cy="256" r="3.3" fill="white" stroke="#196551" stroke-width="1.8"/>
+      <text data-h2="" x="-9" y="239" text-anchor="end" fill="#923a2c">h²</text>
+      <text x="-9" y="303" text-anchor="end">a−h</text>
+    </g>
+    <g data-wezel="1" transform="translate(460 0)">
+      <path data-rzut="" d="M0 36V268" fill="none" stroke="#9aa89f" stroke-dasharray="2 4"/>
+      <path data-odcinek="" d="M0 36V80" fill="none" stroke="#a24435" stroke-width="3.5"/>
+      <circle data-funkcja="" cy="36" r="3.8"/><circle data-styczna="" cy="80" r="3.3" fill="white" stroke="#196551" stroke-width="1.8"/>
+      <text data-h2="" x="9" y="63" fill="#923a2c">h²</text>
+      <text x="9" y="303">a+h</text>
+    </g>
+    <g data-punkt-a="" transform="translate(360 0)">
+      <path d="M0 168V268" fill="none" stroke="#9aa89f" stroke-dasharray="2 4"/>
+      <circle cy="168" r="4.3" fill="#196551" stroke="white" stroke-width="1.5"/>
+      <text y="303" text-anchor="middle">a</text>
+    </g>
+  </g>
+</svg>
+<dl class="pochodne-odczyty" aria-live="polite" aria-atomic="true">
+  <div><dt>Reszta Taylora · funkcja − styczna</dt>
+    <dd data-reszta="-1" hidden>R₋ = 0 − (−1) = 1</dd><dd data-reszta="1">R₊ = 4 − 3 = 1</dd></div>
+  <div><dt>Błąd nachylenia · sieczna względem stycznej</dt><dd data-blad="">Eₕ = 3 − 2 = 1</dd></div>
+</dl>
+#+end_export
+#+HTML: <figcaption>
+#+attr_html: :data-wariant przod
+*W przód.* Przy \(a+h\) parabola leży o \(R_+=h^2\) powyżej stycznej.
+Po podzieleniu tej różnicy przez \(h\) dostajemy błąd nachylenia
+\(E_h=D_+f(a)-2a=R_+/h=h\).
+
+#+attr_html: :data-wariant tyl :hidden hidden
+*W tył.* Przy \(a-h\) parabola także leży o \(R_-=h^2\) powyżej stycznej.
+W liczniku \(f(a)-f(a-h)\) odejmujemy wartość w lewym węźle, więc
+\(E_h=D_-f(a)-2a=-R_-/h=-h\).
+
+#+attr_html: :data-wariant centralny :hidden hidden
+*Centralny.* Na obu końcach sieczna przebiega o \(h^2\) powyżej stycznej.
+Proste są równoległe. W różnicy \(f(a+h)-f(a-h)\) obie reszty się znoszą,
+więc \(E_h=D_0f(a)-2a=(R_+-R_-)/(2h)=0\).
+#+HTML: </figcaption></figure>
+
 Ciągłość odpowiedniej pochodnej na odcinku domkniętym zapewnia istnienie
 maksimum jej modułu. Zapis \(f\in C^r(I)\) oznacza, że funkcja ma na \(I\)
 ciągłe pochodne do rzędu \(r\) włącznie.

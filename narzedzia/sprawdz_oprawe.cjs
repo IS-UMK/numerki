@@ -105,3 +105,24 @@ console.log('OK: trzy etapy Newtona 3D i powiększenie — obliczenia, SVG i war
   }
   console.log("OK: składniki Lagrange’a i Newtona w czterech węzłach oraz obie sumy w 49 punktach.");
 }
+
+{
+  const { quadraticLines } = book.modules.pochodne;
+  const close = (u, v) => assert(Math.abs(u - v) < 1e-12, u + " ≠ " + v);
+  for (const a of [-1, 0, 0.5, 1]) for (const h of [0.01, 0.25, 0.5, 1]) {
+    for (const [mode, x1, x2] of [
+      ["przod", a, a+h], ["tyl", a-h, a], ["centralny", a-h, a+h]
+    ]) {
+      const lines = quadraticLines(a, h, mode);
+      close(lines.tangent(a), a*a);
+      close(lines.tangentSlope, 2*a);
+      for (const x of [a-h, a+h]) close(x*x - lines.tangent(x), h*h);
+      for (const x of [x1, x2]) close(lines.secant(x), x*x);
+      const quotient = (x2*x2 - x1*x1) / (x2 - x1);
+      close(lines.secantSlope, quotient);
+      close(lines.slopeError, quotient - 2*a);
+      if (mode === "centralny") close(lines.secant(a) - lines.tangent(a), h*h);
+    }
+  }
+  console.log("OK: styczna, trzy sieczne i ich błędy dla 16 par (a, h).");
+}

@@ -1264,6 +1264,40 @@ html[data-mode="research"] .chapter-arytmetyka .marked { background:var(--mark-b
   .chapter-interpolacja .interpolacja-etapy > li[hidden] { display: list-item !important; }
 }
 
+#pochodne-taylor .pochodne-sterowanie {
+  display: flex; flex-wrap: wrap; align-items: end; gap: 12px 28px;
+  padding-bottom: 14px; border-bottom: 1px solid var(--line); font-size: 14px;
+}
+#pochodne-taylor .pochodne-wybor { flex: 1 1 222px; min-width: 0; border: 0; padding: 0; margin: 0; }
+#pochodne-taylor .pochodne-wybor legend { padding: 0; font-weight: 600; }
+#pochodne-taylor .pochodne-wybor label { display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px 4px 0; cursor: pointer; }
+#pochodne-taylor input { accent-color: var(--green); margin: 0; }
+#pochodne-taylor .pochodne-suwaki { flex: 1.4 1 260px; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; }
+#pochodne-taylor .pochodne-suwaki > div { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 4px; }
+#pochodne-taylor .pochodne-suwaki label { font-weight: 600; }
+#pochodne-taylor [data-liczba] { font-variant-numeric: tabular-nums; color: var(--green); }
+#pochodne-taylor input[type="range"] { grid-column: 1 / -1; width: 100%; height: 24px; }
+#pochodne-taylor .pochodne-legenda { justify-content: center; margin: 15px 0 0; }
+#pochodne-taylor .pochodne-legenda span:first-child i { color: var(--ink); }
+#pochodne-taylor .pochodne-znak-reszty { width: 3px; height: 12px; background: #a24435; border: 0; }
+#pochodne-taylor > svg { max-width: 640px; margin: 0 auto; }
+#pochodne-taylor svg [data-h2] { paint-order: stroke; stroke: #fffdfa; stroke-width: 4px; stroke-linejoin: round; }
+#pochodne-taylor .pochodne-odczyty {
+  display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px 20px;
+  margin: 16px 0 0; padding: 12px 0; border-block: 1px solid var(--line);
+}
+#pochodne-taylor dt { font-size: 13px; font-weight: 600; }
+#pochodne-taylor dd { margin: 3px 0 0; font: 14px/1.5 var(--mono); }
+#pochodne-taylor figcaption { color: var(--ink); margin-top: 12px; font-size: 14px; }
+@media (max-width: 520px) {
+  #pochodne-taylor svg text { font-size: 19px; }
+  #pochodne-taylor .pochodne-odczyty { grid-template-columns: 1fr; gap: 7px; }
+}
+@media print {
+  #pochodne-taylor .pochodne-sterowanie { display: none; }
+  #pochodne-taylor { break-inside: avoid; }
+}
+
 /* oprawa/02-poglebienie-wyklad.css → .chapter-dodatek */
 
 .chapter-dodatek { --paper:#faf9f5;--ink:#25322e;--muted:#65716b;--line:#d8ded5;--green:#196551;--blue:#305a82;--amber:#935d21;--mono:ui-monospace,SFMono-Regular,Consolas,monospace }
