@@ -21,7 +21,8 @@
 # Identyfikatory CUSTOM_ID zachowuj przy zmianie tytułu lub kolejności.
 # Opis kafelka rozdziału zapisuj w jego właściwości CHAPTER_DESCRIPTION.
 # Eksport całej publikacji: python3 narzedzia/eksportuj_org.py
-# Wzory HTML są składane do MathML, bez wykonywania bloków kodu.
+# Eksport składa wzory do MathML i wersjonuje adresy CSS i JS według treści plików.
+# Bloki kodu nie są wykonywane.
 
 #+HTML: <a id="tresc"></a>
 #+HTML: <header class="book-cover">
@@ -6710,61 +6711,72 @@ Dwukrotne zmniejszenie kroku zmniejsza tu błąd czterokrotnie.
 :HTML_CONTAINER: section
 :END:
 
-We [[#pochodne-problem][wzorze w przód]] do przybliżenia \(f'(x)\) wystarczały dwie wartości funkcji.
-Co zyskujemy, jeśli znamy także \(f(x+2h)\) i \(f(x+3h)\)?
+Ustalmy punkt \(a\), w którym chcemy obliczyć pochodną, oraz krok \(h>0\).
+We [[#pochodne-problem][wzorze w przód]] do przybliżenia \(f'(a)\) użyliśmy wartości \(f(a)\) i \(f(a+h)\).
+Co zyskujemy, jeśli znamy także \(f(a+2h)\) i \(f(a+3h)\)?
 Każdy odczyt pomnożymy przez osobny współczynnik, zwany *wagą*.
-Wagi dobierzemy, porównując wyrazy rozwinięć Taylora w punkcie \(x\).
+Wagi dobierzemy, porównując wyrazy rozwinięć Taylora wokół \(a\).
 
-Tak samo można szukać wzoru na pochodną rzędu \(n\). Przy kroku \(h>0\)
-wybór węzłów daje trzy postacie przybliżenia. W każdym wierszu wagi
+Tak samo można szukać wzoru na pochodną rzędu \(n\). Wybór węzłów
+daje trzy postacie przybliżenia. W każdym wierszu wagi
 \(c_j\) dobieramy osobno. Do przybliżenia pochodnej rzędu \(n\) potrzebujemy
 co najmniej \(n+1\) różnych węzłów.
 
 #+attr_html: :role region :aria-label Wzory wielopunktowe w przód, w tył i symetryczne :tabindex 0
 #+begin_table-scroll
-| Wzór | Liczba węzłów | Suma przybliżająca \(f^{(n)}(x)\) |
+| Wzór | Liczba węzłów | Suma przybliżająca \(f^{(n)}(a)\) |
 |------+---------------+------------------------------------|
-| W przód | \(k+1\) | \(c_0 f(x)+c_1 f(x+h)+\cdots+c_k f(x+kh)\) |
-| W tył | \(k+1\) | \(c_0 f(x)+c_1 f(x-h)+\cdots+c_k f(x-kh)\) |
-| Symetryczny | \(2k+1\) | \(c_{-k}f(x-kh)+\cdots+c_0 f(x)+\cdots+c_k f(x+kh)\) |
+| W przód | \(k+1\) | \(c_0 f(a)+c_1 f(a+h)+\cdots+c_k f(a+kh)\) |
+| W tył | \(k+1\) | \(c_0 f(a)+c_1 f(a-h)+\cdots+c_k f(a-kh)\) |
+| Symetryczny | \(2k+1\) | \(c_{-k}f(a-kh)+\cdots+c_0 f(a)+\cdots+c_k f(a+kh)\) |
 #+end_table-scroll
 
 W znanym już wzorze symetrycznym na pierwszą pochodną są trzy węzły,
-a waga środkowego odczytu \(f(x)\) wynosi zero.
+a waga środkowego odczytu \(f(a)\) wynosi zero.
 
-W każdym z tych trzech przypadków rozwijamy odczyty wokół \(x\) i dodajemy
-wyrazy przy tej samej pochodnej. Współczynnik przy \(f^{(n)}(x)\) ma
+W każdym z tych trzech przypadków rozwijamy odczyty wokół \(a\) i dodajemy
+wyrazy przy tej samej pochodnej. Współczynnik przy \(f^{(n)}(a)\) ma
 wynosić \(1\), a przy pozostałych porównywanych wyrazach ma wynosić \(0\).
 
 #+attr_html: :data-tytul Wyprowadzenie · dobór wag z rozwinięć Taylora
 #+begin_wyprowadzenie
-*Pierwsza pochodna w przód z czterech punktów.* Dla ustalonego \(h>0\)
-szukamy wag \(A,B,C,D\) w przybliżeniu
+*Pierwsza pochodna w przód z czterech punktów.* Szukamy wag \(A,B,C,D\)
+w przybliżeniu
 \begin{equation*}
-f'(x)\approx A f(x)+B f(x+h)+C f(x+2h)+D f(x+3h).
+f'(a)\approx A f(a)+B f(a+h)+C f(a+2h)+D f(a+3h).
 \end{equation*}
 Chcemy uzyskać równość dla każdego wielomianu stopnia co najwyżej trzy.
-Rozwijamy więc odczyty wokół \(x\) do trzeciej potęgi kroku.
-Niech \(R_j\) oznacza resztę rozwinięcia dla odczytu \(f(x+jh)\).
+Zapiszmy więc wzór Taylora do wyrazu trzeciego stopnia. Litera \(x\)
+oznacza argument, w którym odczytujemy wartość funkcji, a \(R(x)\) jest resztą.
+\begin{equation*}
+f(x)=f(a)+(x-a)f'(a)+\frac{(x-a)^2}{2}f''(a)
+     +\frac{(x-a)^3}{6}f'''(a)+R(x).
+\end{equation*}
+Podstawmy najpierw \(x=a+h\). Wtedy \(x-a=h\), więc przy \(f'(a)\)
+pojawia się \(h\), przy \(f''(a)\) mamy \(h^2/2\), a przy \(f'''(a)\)
+mamy \(h^3/6\). Dla \(x=a+2h\) i \(x=a+3h\) różnica \(x-a\) wynosi
+odpowiednio \(2h\) i \(3h\). Dla \(x=a\) pozostaje tylko \(f(a)\).
+Oznaczmy \(R_j=R(a+jh)\).
+Po pomnożeniu odczytów przez ich wagi otrzymujemy
 \begin{equation*}
 \begin{aligned}
-A f(x)    &= A f(x),\\
-B f(x+h)  &= B\bigl(f(x)+h f'(x)+\tfrac{h^2}{2}f''(x)+\tfrac{h^3}{6}f'''(x)+R_1\bigr),\\
-C f(x+2h) &= C\bigl(f(x)+2h f'(x)+\tfrac{4h^2}{2}f''(x)+\tfrac{8h^3}{6}f'''(x)+R_2\bigr),\\
-D f(x+3h) &= D\bigl(f(x)+3h f'(x)+\tfrac{9h^2}{2}f''(x)+\tfrac{27h^3}{6}f'''(x)+R_3\bigr).
+A f(a)    &= A f(a),\\
+B f(a+h)  &= B\bigl(f(a)+h f'(a)+\tfrac{h^2}{2}f''(a)+\tfrac{h^3}{6}f'''(a)+R_1\bigr),\\
+C f(a+2h) &= C\bigl(f(a)+2h f'(a)+\tfrac{4h^2}{2}f''(a)+\tfrac{8h^3}{6}f'''(a)+R_2\bigr),\\
+D f(a+3h) &= D\bigl(f(a)+3h f'(a)+\tfrac{9h^2}{2}f''(a)+\tfrac{27h^3}{6}f'''(a)+R_3\bigr).
 \end{aligned}
 \end{equation*}
 
-*Co ma zostać po dodaniu tych czterech wierszy?* Przy \(f'(x)\) dostajemy
-\(Bh+2Ch+3Dh\). Chcemy otrzymać \(1\cdot f'(x)\), więc ta suma musi
-wynosić \(1\). Współczynniki przy \(f(x)\), \(f''(x)\) i \(f'''(x)\)
+*Co ma zostać po dodaniu tych czterech wierszy?* Przy \(f'(a)\) dostajemy
+\(Bh+2Ch+3Dh\). Chcemy otrzymać \(1\cdot f'(a)\), więc ta suma musi
+wynosić \(1\). Współczynniki przy \(f(a)\), \(f''(a)\) i \(f'''(a)\)
 muszą się zerować. Stąd cztery równania
 \begin{equation*}
 \begin{aligned}
-A+B+C+D                  &=0 && \text{przy } f(x),\\
-h(B+2C+3D)               &=1 && \text{przy } f'(x),\\
-\tfrac{h^2}{2}(B+4C+9D)  &=0 && \text{przy } f''(x),\\
-\tfrac{h^3}{6}(B+8C+27D) &=0 && \text{przy } f'''(x).
+A+B+C+D                  &=0 && \text{przy } f(a),\\
+h(B+2C+3D)               &=1 && \text{przy } f'(a),\\
+\tfrac{h^2}{2}(B+4C+9D)  &=0 && \text{przy } f''(a),\\
+\tfrac{h^3}{6}(B+8C+27D) &=0 && \text{przy } f'''(a).
 \end{aligned}
 \end{equation*}
 Dzielimy drugie równanie przez \(h\), trzecie przez \(h^2\), a czwarte
@@ -6792,8 +6804,8 @@ Przez ten sam czynnik mnożymy więc każdą z czterech wag.
 
 Po wyłączeniu wspólnego czynnika otrzymujemy wzór dla dowolnego kroku
 \begin{equation*}
-f'(x)\approx D_{+,4}f(x)
-=\frac{-11f(x)+18f(x+h)-9f(x+2h)+2f(x+3h)}{6h}.
+f'(a)\approx D_{+,4}f(a)
+=\frac{-11f(a)+18f(a+h)-9f(a+2h)+2f(a+3h)}{6h}.
 \end{equation*}
 #+end_wyprowadzenie
 
@@ -6824,25 +6836,25 @@ end
 #+begin_wnioskowanie
 *Kiedy otrzymujemy dokładną pochodną?* Dla wielomianu stopnia co najwyżej
 trzy wszystkie reszty są zerowe. Na przykład dla \(f(x)=x^3\), w punkcie
-\(x=1\) i przy kroku \(h=1\), odczyty \(1,8,27,64\) dają
+\(a=1\) i przy kroku \(h=1\), odczyty \(1,8,27,64\) dają
 \((-11+18\cdot 8-9\cdot 27+2\cdot 64)/6=3=f'(1)\).
 To także wyjaśnia związek z [[#interpolacja-wielomianowa][interpolacją]]. Jeśli przez cztery punkty
 poprowadzimy wykres wielomianu stopnia co najwyżej trzy, ten wzór daje
 dokładnie jego pochodną w pierwszym węźle.
 
 Dla ogólnej funkcji po porównaniu współczynników pozostaje błąd
-\(D_{+,4}f(x)-f'(x)=B R_1+C R_2+D R_3\). Jeśli \(f\) ma ciągłą czwartą
-pochodną na ustalonym odcinku \([x,b]\), gdzie \(b>x\), to przy
-\(h\to0^+\) każda reszta jest \(O(h^4)\). Wagi zawierają czynnik \(1/h\),
-więc błąd wzoru jest \(O(h^3)\).
+\(D_{+,4}f(a)-f'(a)=B R_1+C R_2+D R_3\). Jeśli \(f\) ma ciągłą czwartą
+pochodną na ustalonym odcinku \([a,b]\), wybieramy \(h>0\) tak, by
+\(a+3h\leq b\). Wtedy przy \(h\to0^+\) każda reszta jest \(O(h^4)\).
+Wagi zawierają czynnik \(1/h\), więc błąd wzoru jest \(O(h^3)\).
 #+end_wnioskowanie
 
 *Ta sama metoda dla dwóch punktów.* Przyjmijmy teraz
-\(f'(x)\approx A f(x)+B f(x+h)\). W rozwinięciu
-\(f(x+h)=f(x)+h f'(x)+r\) litera \(r\) oznacza resztę po wyrazie liniowym.
+\(f'(a)\approx A f(a)+B f(a+h)\). Po podstawieniu \(x=a+h\) wzór Taylora
+daje \(f(a+h)=f(a)+h f'(a)+r\), gdzie \(r\) oznacza resztę po wyrazie liniowym.
 Po zebraniu wyrazów dostajemy
 \begin{equation*}
-A f(x)+B f(x+h)=(A+B)f(x)+hB f'(x)+B r.
+A f(a)+B f(a+h)=(A+B)f(a)+hB f'(a)+B r.
 \end{equation*}
 Tak jak poprzednio wymagamy \(A+B=0\) oraz \(hB=1\). Dzieląc drugie
 równanie przez \(h\), otrzymujemy układ
@@ -6853,10 +6865,10 @@ równanie przez \(h\), otrzymujemy układ
 \end{equation*}
 Stąd \(A=-1/h\) i \(B=1/h\). Odzyskujemy [[#pochodne-problem][dwupunktowy wzór w przód]]
 \begin{equation*}
-f'(x)\approx\frac{f(x+h)-f(x)}{h}.
+f'(a)\approx\frac{f(a+h)-f(a)}{h}.
 \end{equation*}
 Dla \(h=0.01\) wagi wynoszą \(-100\) i \(100\), więc przybliżenie
-ma wartość \(100\bigl(f(x+0.01)-f(x)\bigr)\).
+ma wartość \(100\bigl(f(a+0.01)-f(a)\bigr)\).
 
 #+begin_details
 #+HTML: <summary>Sprawdź w Julii wagi wzoru dwupunktowego</summary>

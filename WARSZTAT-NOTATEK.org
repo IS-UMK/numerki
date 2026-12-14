@@ -1202,6 +1202,15 @@ również wtedy, gdy odstęp jest mniejszy niż piksel.
 Sprawdzono odczyty, położenie punktów i nachylenie siecznej dla wszystkich
 2700 ustawień. Wykres obejrzano w dwóch szerokościach.
 
+** Korekta W-38 — punkt rozwinięcia i argument we wzorze czteropunktowym, 14 grudnia 2026 r.
+
+Na prośbę autora w [[file:index.org::#pochodne-cztery-punkty][wyprowadzeniu wzoru czteropunktowego]] oznaczono przez
+\(a\) punkt obliczania pochodnej. Zapis wzoru Taylora dla zmiennej \(x\)
+poprzedza podstawienia \(x=a+h,\ a+2h,\ a+3h\). Stąd w kolejnych odczytach
+wynikają przyrosty \(h,\ 2h,\ 3h\), a wszystkie pochodne występują w \(a\).
+W Julii na liczbach wymiernych sprawdzono dokładność dla jednomianów od
+stopnia zerowego do trzeciego oraz błąd \(6h^3\) dla \(f(x)=x^4\).
+
 * Wzorce do zatwierdzenia
 
 W sekcji o bisekcji zatwierdzono trzy opisane wyżej dopracowania.

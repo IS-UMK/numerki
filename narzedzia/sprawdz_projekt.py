@@ -159,6 +159,8 @@ def check_org_dependencies(root):
 
 
 def check(root, label):
+    from scalony_html import BOOK_ASSETS, book_asset_url
+
     parsed = {path.resolve(): Document(path) for path in project_files(root, ".html")}
     errors = []
     local_links = 0
@@ -178,6 +180,10 @@ def check(root, label):
             prefix = f"{name}:{line}: {reference}"
             if not target.exists():
                 errors.append(f"{prefix} — brak pliku")
+            elif name == Path("index.html") and url.path in BOOK_ASSETS:
+                if reference != book_asset_url(root, url.path):
+                    errors.append(f"{prefix} — nieaktualna wersja zasobu; "
+                                  "uruchom python3 narzedzia/eksportuj_org.py")
             elif url.fragment and target in parsed:
                 if unquote(url.fragment) not in parsed[target].anchors:
                     errors.append(f"{prefix} — brak kotwicy")

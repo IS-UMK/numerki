@@ -1,8 +1,18 @@
 """Wykończenie i kontrola scalonej publikacji."""
 
+from hashlib import sha256
 from html import escape
 from html.parser import HTMLParser
 import re
+
+
+BOOK_ASSETS = ("oprawa/scalone/book.css", "oprawa/scalone/book.js")
+
+
+def book_asset_url(directory, relative):
+    """Nowa treść pliku otrzymuje nowy adres w pamięci podręcznej przeglądarki."""
+    digest = sha256((directory / relative).read_bytes()).hexdigest()
+    return f"{relative}?v={digest[:16]}"
 
 
 def is_book(source):
@@ -63,6 +73,10 @@ def finish_book(source, output, render_mathml):
                   lambda m: re.sub(r'\s+(?:border|cellspacing|cellpadding|rules|frame)="[^"]*"',
                                    "", m[0]), text)
     text = re.sub(r"<html\b([^>]*)>", r'<html\1 data-mode="reading">', text, count=1)
+    head, separator, body = text.partition("</head>")
+    for relative in BOOK_ASSETS:
+        head = head.replace(f'"{relative}"', f'"{book_asset_url(source.parent, relative)}"')
+    text = head + separator + body
 
     # Dotychczasowe linki cbN-M rozdziału liniowego wskazują konkretne wiersze.
     def lines(match):
